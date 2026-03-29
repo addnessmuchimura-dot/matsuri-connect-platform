@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>担い手登録 — 祭りコネクト</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;900&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --red: #C41E3A;
+      --red-dark: #9B1830;
+      --red-light: #FDF0F3;
+      --gold: #C9A84C;
+      --gold-light: #FBF7EC;
+      --navy: #0F0F1A;
+      --white: #FFFFFF;
+      --gray-50: #FAFAFA;
+      --gray-100: #F4F4F5;
+      --gray-200: #E4E4E7;
+      --gray-300: #D4D4D8;
+      --gray-400: #A1A1AA;
+      --gray-500: #71717A;
+      --gray-600: #52525B;
+      --gray-700: #3F3F46;
+      --gray-800: #27272A;
+      --gray-900: #18181B;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-50); color: var(--gray-800);
+      line-height: 1.7; overflow-x: hidden;
+      word-break: keep-all; overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; font-family: inherit; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3, h4 { text-wrap: balance; word-break: keep-all; }
+    p { text-wrap: pretty; }
+
+    /* ===== Header ===== */
+    .header {
+      background: var(--navy);
+      padding: 20px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .header-logo {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 18px; font-weight: 800; color: white; letter-spacing: -0.02em;
+    }
+    .logo-mark {
+      width: 38px; height: 38px; background: var(--red);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 20px; font-weight: 900;
+    }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .header-lang {
+      padding: 7px 16px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.2s var(--ease); cursor: pointer; letter-spacing: 0.05em;
+    }
+    .header-lang:hover { background: rgba(255,255,255,0.15); color: white; }
+
+    /* ===== Main Container ===== */
+    .register-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ===== Page Title ===== */
+    .page-title {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .page-title h1 {
+      font-size: 28px; font-weight: 800; color: var(--gray-900);
+      margin-bottom: 8px; letter-spacing: -0.02em;
+    }
+    .page-title p {
+      font-size: 15px; color: var(--gray-500);
+    }
+
+    /* ===== Step Indicator ===== */
+    .step-indicator {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; margin-bottom: 40px;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 24px;
+      overflow: hidden;
+    }
+    .step-item {
+      display: flex; align-items: center; gap: 10px;
+      flex: 1; justify-content: center;
+      padding: 8px 0;
+      position: relative;
+    }
+    .step-item:not(:last-child)::after {
+      content: '';
+      position: absolute; right: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 1px; height: 32px;
+      background: var(--gray-200);
+    }
+    .step-number {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700;
+      background: var(--gray-100); color: var(--gray-400);
+      flex-shrink: 0;
+      transition: all 0.2s var(--ease);
+    }
+    .step-item.active .step-number {
+      background: var(--navy); color: var(--white);
+    }
+    .step-item.step-2.active .step-number {
+      background: var(--gold); color: var(--white);
+    }
+    .step-item.step-3.active .step-number {
+      background: var(--red); color: var(--white);
+    }
+    .step-label {
+      font-size: 14px; font-weight: 600; color: var(--gray-400);
+      transition: all 0.2s var(--ease);
+    }
+    .step-item.active .step-label {
+      color: var(--gray-800);
+    }
+
+    /* ===== Form Card ===== */
+    .form-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+      margin-bottom: 24px;
+      border-left: 4px solid var(--navy);
+      transition: box-shadow 0.2s var(--ease);
+    }
+    .form-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+    .form-card.card-gold { border-left-color: var(--gold); }
+    .form-card.card-red { border-left-color: var(--red); }
+
+    .card-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 28px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .card-header-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      background: var(--gray-100);
+    }
+    .form-card:not(.card-gold):not(.card-red) .card-header-icon {
+      background: rgba(15,15,26,0.06);
+    }
+    .card-gold .card-header-icon {
+      background: var(--gold-light); color: var(--gold);
+    }
+    .card-red .card-header-icon {
+      background: var(--red-light); color: var(--red);
+    }
+    .card-header h2 {
+      font-size: 18px; font-weight: 700; color: var(--gray-900);
+    }
+    .card-header p {
+      font-size: 13px; color: var(--gray-500); margin-top: 2px;
+    }
+
+    /* ===== Form Fields ===== */
+    .form-row {
+      display: grid; gap: 16px; margin-bottom: 20px;
+    }
+    .form-row.two-col {
+      grid-template-columns: 1fr 1fr;
+    }
+    .form-group {
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .form-label {
+      font-size: 14px; font-weight: 600; color: var(--gray-700);
+    }
+    .form-label .required {
+      color: var(--red); margin-left: 4px; font-size: 13px;
+    }
+    .form-input {
+      padding: 10px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      font-size: 15px; font-family: inherit;
+      color: var(--gray-800);
+      background: var(--white);
+      transition: all 0.2s var(--ease);
+      outline: none;
+    }
+    .form-input::placeholder {
+      color: var(--gray-400);
+    }
+    .form-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+    }
+    select.form-input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A1A1AA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+    textarea.form-input {
+      resize: vertical; min-height: 100px;
+    }
+
+    /* ===== Radio & Checkbox Groups ===== */
+    .option-group {
+      display: flex; flex-wrap: wrap; gap: 10px;
+    }
+    .option-item {
+      display: flex; align-items: center; gap: 8px;
+      cursor: pointer; font-size: 14px; color: var(--gray-700);
+    }
+    .option-item input[type="radio"],
+    .option-item input[type="checkbox"] {
+      appearance: none; -webkit-appearance: none;
+      width: 20px; height: 20px;
+      border: 2px solid var(--gray-300);
+      background: var(--white);
+      cursor: pointer;
+      transition: all 0.15s var(--ease);
+      flex-shrink: 0;
+    }
+    .option-item input[type="radio"] {
+      border-radius: 50%;
+    }
+    .option-item input[type="checkbox"] {
+      border-radius: 5px;
+    }
+    .option-item input[type="radio"]:checked {
+      border-color: var(--red);
+      background: var(--red);
+      box-shadow: inset 0 0 0 3px var(--white);
+    }
+    .option-item input[type="checkbox"]:checked {
+      border-color: var(--red);
+      background: var(--red);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+    .option-item input:focus {
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.2);
+      border-color: var(--gold);
+    }
+
+    /* ===== File Upload ===== */
+    .upload-area {
+      border: 2px dashed var(--gray-300);
+      border-radius: var(--radius);
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      background: var(--gray-50);
+    }
+    .upload-area:hover {
+      border-color: var(--gold);
+      background: var(--gold-light);
+    }
+    .upload-area.cover {
+      padding: 24px 32px;
+    }
+    .upload-icon {
+      font-size: 36px; margin-bottom: 8px; color: var(--gray-400);
+    }
+    .upload-area p {
+      font-size: 14px; color: var(--gray-500);
+    }
+    .upload-area .upload-hint {
+      font-size: 12px; color: var(--gray-400); margin-top: 4px;
+    }
+    .upload-area input[type="file"] {
+      display: none;
+    }
+
+    /* ===== SNS Section ===== */
+    .sns-row {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .sns-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      background: var(--gray-100); font-size: 16px; flex-shrink: 0;
+      color: var(--gray-600);
+    }
+    .sns-row .form-input {
+      flex: 1;
+    }
+
+    /* ===== Bottom Section ===== */
+    .terms-check {
+      display: flex; align-items: flex-start; gap: 10px;
+      margin-bottom: 24px;
+      padding: 20px 24px;
+      background: var(--gray-50);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gray-200);
+    }
+    .terms-check input[type="checkbox"] {
+      appearance: none; -webkit-appearance: none;
+      width: 22px; height: 22px;
+      border: 2px solid var(--gray-300); border-radius: 5px;
+      background: var(--white); cursor: pointer;
+      flex-shrink: 0; margin-top: 2px;
+      transition: all 0.15s var(--ease);
+    }
+    .terms-check input[type="checkbox"]:checked {
+      border-color: var(--red); background: var(--red);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: center;
+    }
+    .terms-check label {
+      font-size: 14px; color: var(--gray-600); cursor: pointer; line-height: 1.6;
+    }
+    .terms-check label a {
+      color: var(--red); font-weight: 600; text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .terms-check label a:hover { color: var(--red-dark); }
+
+    .btn-register {
+      width: 100%;
+      padding: 16px 24px;
+      background: var(--red);
+      color: var(--white);
+      font-size: 16px; font-weight: 700;
+      border-radius: var(--radius);
+      transition: all 0.2s var(--ease);
+      letter-spacing: 0.02em;
+    }
+    .btn-register:hover {
+      background: var(--red-dark);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+    .btn-register:active {
+      transform: translateY(0);
+    }
+
+    .login-link {
+      text-align: center; margin-top: 20px;
+      font-size: 14px; color: var(--gray-500);
+    }
+    .login-link a {
+      color: var(--red); font-weight: 600;
+      text-decoration: underline; text-underline-offset: 2px;
+    }
+    .login-link a:hover { color: var(--red-dark); }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 640px) {
+      .header { padding: 16px 20px; }
+      .header-logo span { display: none; }
+      .register-container { padding: 24px 16px 60px; }
+      .page-title h1 { font-size: 22px; }
+      .form-card { padding: 24px 20px; }
+      .form-row.two-col { grid-template-columns: 1fr; }
+      .step-indicator { padding: 12px 16px; }
+      .step-label { font-size: 12px; }
+      .step-number { width: 28px; height: 28px; font-size: 12px; }
+      .option-group { gap: 8px; }
+      .sns-row { flex-direction: column; align-items: stretch; }
+      .sns-icon { width: auto; height: 36px; flex-direction: row; gap: 8px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header class="header">
+  <a href="index.html" class="header-logo">
+    <div class="logo-mark">祭</div>
+    <span data-ja="祭りコネクト" data-en="Matsuri Connect">祭りコネクト</span>
+  </a>
+  <div class="header-actions">
+    <a href="login.html" style="padding:7px 16px;border-radius:8px;font-size:13px;font-weight:600;color:#C41E3A;border:1.5px solid #C41E3A;text-decoration:none;" data-ja="ログイン" data-en="Login">ログイン</a>
+    <button class="header-lang" id="langBtn" onclick="toggleLang()" data-ja="EN" data-en="JP">EN</button>
+  </div>
+</header>
+
+<!-- ===== Main ===== -->
+<main class="register-container">
+
+  <!-- Page Title -->
+  <div class="page-title">
+    <h1 data-ja="担い手として登録する" data-en="Register as a Performer">担い手として登録する</h1>
+    <p data-ja="あなたの祭りの魅力を、ファンに届けよう" data-en="Share the beauty of your festival with fans">あなたの祭りの魅力を、ファンに届けよう</p>
+  </div>
+
+  <!-- Step Indicator -->
+  <div class="step-indicator">
+    <div class="step-item active">
+      <div class="step-number">1</div>
+      <span class="step-label" data-ja="基本情報" data-en="Basic Info">基本情報</span>
+    </div>
+    <div class="step-item step-2 active">
+      <div class="step-number">2</div>
+      <span class="step-label" data-ja="活動情報" data-en="Activity Info">活動情報</span>
+    </div>
+    <div class="step-item step-3 active">
+      <div class="step-number">3</div>
+      <span class="step-label" data-ja="プロフィール" data-en="Profile">プロフィール</span>
+    </div>
+  </div>
+
+  <!-- ===== Step 1: 基本情報 ===== -->
+  <div class="form-card">
+    <div class="card-header">
+      <div class="card-header-icon">&#128100;</div>
+      <div>
+        <h2 data-ja="Step 1：基本情報" data-en="Step 1: Basic Info">Step 1：基本情報</h2>
+        <p data-ja="アカウントの基本情報を入力してください" data-en="Enter your basic account information">アカウントの基本情報を入力してください</p>
+      </div>
+    </div>
+
+    <div class="form-row two-col">
+      <div class="form-group">
+        <label class="form-label" data-ja="名前（姓）<span class='required'>*</span>" data-en="Last Name <span class='required'>*</span>">名前（姓）<span class="required">*</span></label>
+        <input type="text" class="form-input" placeholder="山田" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-ja="名前（名）<span class='required'>*</span>" data-en="First Name <span class='required'>*</span>">名前（名）<span class="required">*</span></label>
+        <input type="text" class="form-input" placeholder="太郎" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-ja="メールアドレス <span class='required'>*</span>" data-en="Email Address <span class='required'>*</span>">メールアドレス <span class="required">*</span></label>
+        <input type="email" class="form-input" placeholder="example@matsuri-connect.jp" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-ja="電話番号" data-en="Phone Number">電話番号</label>
+        <input type="tel" class="form-input" placeholder="090-1234-5678">
+      </div>
+    </div>
+
+    <div class="form-row two-col">
+      <div class="form-group">
+        <label class="form-label" data-ja="パスワード <span class='required'>*</span>" data-en="Password <span class='required'>*</span>">パスワード <span class="required">*</span></label>
+        <input type="password" class="form-input" placeholder="8文字以上" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-ja="パスワード確認 <span class='required'>*</span>" data-en="Confirm Password <span class='required'>*</span>">パスワード確認 <span class="required">*</span></label>
+        <input type="password" class="form-input" placeholder="もう一度入力" required>
+      </div>
+    </div>
+
+    <div class="form-row two-col">
+      <div class="form-group">
+        <label class="form-label" data-ja="生年月日 <span class='required'>*</span>" data-en="Date of Birth <span class='required'>*</span>">生年月日 <span class="required">*</span></label>
+        <input type="date" class="form-input" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-ja="性別" data-en="Gender">性別</label>
+        <div class="option-group" style="margin-top: 4px;">
+          <label class="option-item"><input type="radio" name="gender" value="male"><span data-ja="男性" data-en="Male">男性</span></label>
+          <label class="option-item"><input type="radio" name="gender" value="female"><span data-ja="女性" data-en="Female">女性</span></label>
+          <label class="option-item"><input type="radio" name="gender" value="other"><span data-ja="その他" data-en="Other">その他</span></label>
+          <label class="option-item"><input type="radio" name="gender" value="undisclosed"><span data-ja="回答しない" data-en="Prefer not to say">回答しない</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Step 2: 活動情報 ===== -->
+  <div class="form-card card-gold">
+    <div class="card-header">
+      <div class="card-header-icon">&#127935;</div>
+      <div>
+        <h2 data-ja="Step 2：活動情報" data-en="Step 2: Activity Info">Step 2：活動情報</h2>
+        <p data-ja="祭りでの活動内容を教えてください" data-en="Tell us about your festival activities">祭りでの活動内容を教えてください</p>
+      </div>
+    </div>
+
+    <div class="form-row two-col">
+      <div class="form-group">
+        <label class="form-label" data-ja="所属チーム <span class='required'>*</span>" data-en="Team <span class='required'>*</span>">所属チーム <span class="required">*</span></label>
+        <select class="form-input" required>
+          <option value="" disabled selected data-ja="選択してください" data-en="Select...">選択してください</option>
+          <option value="handairen">阪大連</option>
+          <option value="tensuiren">天水連</option>
+          <option value="asahiren">旭連</option>
+          <option value="honiya">ほにや</option>
+          <option value="junin-toiro">十人十彩</option>
+          <option value="mugen-kajin">夢源風人</option>
+          <option value="other">その他</option>
+          <option value="none">無所属</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-ja="活動エリア <span class='required'>*</span>" data-en="Active Region <span class='required'>*</span>">活動エリア <span class="required">*</span></label>
+        <select class="form-input" required>
+          <option value="" disabled selected data-ja="選択してください" data-en="Select...">選択してください</option>
+          <option value="hokkaido" data-ja="北海道" data-en="Hokkaido">北海道</option>
+          <option value="tohoku" data-ja="東北" data-en="Tohoku">東北</option>
+          <option value="kanto" data-ja="関東" data-en="Kanto">関東</option>
+          <option value="chubu" data-ja="中部" data-en="Chubu">中部</option>
+          <option value="kansai" data-ja="関西" data-en="Kansai">関西</option>
+          <option value="chugoku" data-ja="中国" data-en="Chugoku">中国</option>
+          <option value="shikoku" data-ja="四国" data-en="Shikoku">四国</option>
+          <option value="kyushu" data-ja="九州・沖縄" data-en="Kyushu / Okinawa">九州・沖縄</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-ja="祭りの種類 <span class='required'>*</span>" data-en="Festival Types <span class='required'>*</span>">祭りの種類 <span class="required">*</span></label>
+        <div class="option-group">
+          <label class="option-item"><input type="checkbox" name="festival_type" value="awaodori"><span data-ja="阿波踊り" data-en="Awa Odori">阿波踊り</span></label>
+          <label class="option-item"><input type="checkbox" name="festival_type" value="yosakoi"><span data-ja="よさこい" data-en="Yosakoi">よさこい</span></label>
+          <label class="option-item"><input type="checkbox" name="festival_type" value="nebuta"><span data-ja="ねぶた" data-en="Nebuta">ねぶた</span></label>
+          <label class="option-item"><input type="checkbox" name="festival_type" value="wadaiko"><span data-ja="和太鼓" data-en="Wadaiko">和太鼓</span></label>
+          <label class="option-item"><input type="checkbox" name="festival_type" value="eisa"><span data-ja="エイサー" data-en="Eisa">エイサー</span></label>
+          <label class="option-item"><input type="checkbox" name="festival_type" value="other"><span data-ja="その他" data-en="Other">その他</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-ja="経験年数" data-en="Years of Experience">経験年数</label>
+        <select class="form-input">
+          <option value="" disabled selected data-ja="選択してください" data-en="Select...">選択してください</option>
+          <option value="under1" data-ja="1年未満" data-en="Less than 1 year">1年未満</option>
+          <option value="1to3" data-ja="1〜3年" data-en="1-3 years">1〜3年</option>
+          <option value="3to5" data-ja="3〜5年" data-en="3-5 years">3〜5年</option>
+          <option value="5to10" data-ja="5〜10年" data-en="5-10 years">5〜10年</option>
+          <option value="over10" data-ja="10年以上" data-en="10+ years">10年以上</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-ja="役割 <span class='required'>*</span>" data-en="Roles <span class='required'>*</span>">役割 <span class="required">*</span></label>
+        <div class="option-group">
+          <label class="option-item"><input type="checkbox" name="role" value="dancer"><span data-ja="踊り手" data-en="Dancer">踊り手</span></label>
+          <label class="option-item"><input type="checkbox" name="role" value="taiko"><span data-ja="太鼓" data-en="Taiko">太鼓</span></label>
+          <label class="option-item"><input type="checkbox" name="role" value="kane"><span data-ja="鉦" data-en="Kane">鉦</span></label>
+          <label class="option-item"><input type="checkbox" name="role" value="fue"><span data-ja="笛" data-en="Fue (Flute)">笛</span></label>
+          <label class="option-item"><input type="checkbox" name="role" value="shamisen"><span data-ja="三味線" data-en="Shamisen">三味線</span></label>
+          <label class="option-item"><input type="checkbox" name="role" value="choreography"><span data-ja="振付" data-en="Choreography">振付</span></label>
+          <label class="option-item"><input type="checkbox" name="role" value="leader"><span data-ja="リーダー" data-en="Leader">リーダー</span></label>
+          <label class="option-item"><input type="checkbox" name="role" value="other"><span data-ja="その他" data-en="Other">その他</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-ja="これまでの主な出演実績" data-en="Performance History">これまでの主な出演実績</label>
+        <textarea class="form-input" rows="3" placeholder="例：阿波おどり本番 10年連続出演、祭りコネクト月例公演 など" data-placeholder-ja="例：阿波おどり本番 10年連続出演、祭りコネクト月例公演 など" data-placeholder-en="e.g., 10 consecutive years at Awa Odori main event, Matsuri Connect monthly performance, etc."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Step 3: プロフィール ===== -->
+  <div class="form-card card-red">
+    <div class="card-header">
+      <div class="card-header-icon">&#128247;</div>
+      <div>
+        <h2 data-ja="Step 3：プロフィール" data-en="Step 3: Profile">Step 3：プロフィール</h2>
+        <p data-ja="ファンに公開するプロフィールを設定しましょう" data-en="Set up your public profile for fans">ファンに公開するプロフィールを設定しましょう</p>
+      </div>
+    </div>
+
+    <!-- Profile Photo -->
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-ja="プロフィール写真" data-en="Profile Photo">プロフィール写真</label>
+        <div class="upload-area" onclick="this.querySelector('input').click()">
+          <div class="upload-icon">&#128247;</div>
+          <p data-ja="写真をドラッグ＆ドロップ、またはクリックして選択" data-en="Drag & drop a photo, or click to select">写真をドラッグ＆ドロップ、またはクリックして選択</p>
+          <p class="upload-hint" data-ja="推奨: 400x400px以上、JPGまたはPNG" data-en="Recommended: 400x400px or larger, JPG or PNG">推奨: 400x400px以上、JPGまたはPNG</p>
+          <input type="file" accept="image/*">
+        </div>
+      </div>
+    </div>
+
+    <!-- Cover Photo -->
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-ja="カバー写真" data-en="Cover Photo">カバー写真</label>
+        <div class="upload-area cover" onclick="this.querySelector('input').click()">
+          <div class="upload-icon">&#128444;&#65039;</div>
+          <p data-ja="カバー画像をドラッグ＆ドロップ、またはクリックして選択" data-en="Drag & drop a cover image, or click to select">カバー画像をドラッグ＆ドロップ、またはクリックして選択</p>
+          <p class="upload-hint" data-ja="推奨: 1200x400px以上、JPGまたはPNG" data-en="Recommended: 1200x400px or larger, JPG or PNG">推奨: 1200x400px以上、JPGまたはPNG</p>
+          <input type="file" accept="image/*">
+        </div>
+      </div>
+    </div>
+
+    <!-- Self Introduction -->
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-ja="自己紹介" data-en="Self Introduction">自己紹介</label>
+        <textarea class="form-input" rows="4" placeholder="ファンに向けた自己紹介を書いてください。踊りへの想い、活動のきっかけなど。" data-placeholder-ja="ファンに向けた自己紹介を書いてください。踊りへの想い、活動のきっかけなど。" data-placeholder-en="Write a self-introduction for your fans. Share your passion for dance, what inspired you, etc."></textarea>
+      </div>
+    </div>
+
+    <!-- SNS Links -->
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-ja="SNSリンク" data-en="Social Media Links">SNSリンク</label>
+        <div class="sns-row">
+          <div class="sns-icon">&#120143;</div>
+          <input type="text" class="form-input" placeholder="@username">
+        </div>
+        <div class="sns-row">
+          <div class="sns-icon">&#128247;</div>
+          <input type="text" class="form-input" placeholder="@username">
+        </div>
+        <div class="sns-row">
+          <div class="sns-icon">&#9654;&#65039;</div>
+          <input type="text" class="form-input" placeholder="チャンネルURL" data-placeholder-ja="チャンネルURL" data-placeholder-en="Channel URL">
+        </div>
+      </div>
+    </div>
+
+    <!-- Visibility Setting -->
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" data-ja="公開設定" data-en="Visibility">公開設定</label>
+        <div class="option-group">
+          <label class="option-item"><input type="radio" name="visibility" value="public" checked><span data-ja="公開" data-en="Public">公開</span></label>
+          <label class="option-item"><input type="radio" name="visibility" value="private"><span data-ja="非公開" data-en="Private">非公開</span></label>
+          <label class="option-item"><input type="radio" name="visibility" value="team_only"><span data-ja="チームメンバーのみ" data-en="Team Members Only">チームメンバーのみ</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Terms & Submit ===== -->
+  <div class="terms-check">
+    <input type="checkbox" id="terms" required>
+    <label for="terms">
+      <span data-ja="<a href='#'>利用規約</a>と<a href='#'>プライバシーポリシー</a>に同意する" data-en="I agree to the <a href='#'>Terms of Service</a> and <a href='#'>Privacy Policy</a>"><a href="#">利用規約</a>と<a href="#">プライバシーポリシー</a>に同意する</span>
+    </label>
+  </div>
+
+  <button class="btn-register" onclick="alert('登録が完了しました！ダッシュボードに移動します。'); window.location.href='dashboard-performer.html'; return false;" data-ja="担い手として登録する" data-en="Register as a Performer">担い手として登録する</button>
+
+  <p style="text-align:center; margin-top:16px; font-size:14px; color:#71717A;" data-ja="企業アカウントの登録は<a href='register-company.html' style='color:#C41E3A;font-weight:600;'>こちら</a>" data-en="For corporate accounts, <a href='register-company.html' style='color:#C41E3A;font-weight:600;'>click here</a>">企業アカウントの登録は<a href="register-company.html" style="color:#C41E3A;font-weight:600;">こちら</a></p>
+
+  <div class="login-link">
+    <span data-ja="すでにアカウントをお持ちの方は" data-en="Already have an account?">すでにアカウントをお持ちの方は</span>
+    <a href="login.html" data-ja="ログイン" data-en="Sign in here">ログイン</a>
+  </div>
+
+</main>
+
+<script>
+let lang = 'ja';
+function toggleLang() {
+  lang = lang === 'ja' ? 'en' : 'ja';
+  document.getElementById('langBtn').textContent = lang === 'ja' ? 'EN' : 'JP';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-ja][data-en]').forEach(el => {
+    el.innerHTML = el.getAttribute('data-' + lang);
+  });
+  // Update placeholders
+  document.querySelectorAll('[data-placeholder-ja][data-placeholder-en]').forEach(el => {
+    el.placeholder = el.getAttribute('data-placeholder-' + lang);
+  });
+}
+</script>
+
+</body>
+</html>

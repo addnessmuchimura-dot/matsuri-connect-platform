@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>推しを見つける — 祭りコネクト</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;900&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --red: #C41E3A;
+      --red-dark: #9B1830;
+      --red-light: #FDF0F3;
+      --gold: #C9A84C;
+      --gold-light: #FBF7EC;
+      --navy: #0F0F1A;
+      --white: #FFFFFF;
+      --gray-50: #FAFAFA;
+      --gray-100: #F4F4F5;
+      --gray-200: #E4E4E7;
+      --gray-300: #D4D4D8;
+      --gray-400: #A1A1AA;
+      --gray-500: #71717A;
+      --gray-600: #52525B;
+      --gray-700: #3F3F46;
+      --gray-800: #27272A;
+      --gray-900: #18181B;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--white); color: var(--gray-800);
+      line-height: 1.7; overflow-x: hidden;
+      word-break: keep-all; overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; font-family: inherit; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3, h4 { text-wrap: balance; word-break: keep-all; }
+    p { text-wrap: pretty; }
+
+    /* ===== Nav ===== */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(15,15,26,0.92);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      height: 72px;
+    }
+    .nav-inner {
+      max-width: 1240px; margin: 0 auto; padding: 0 32px;
+      display: flex; align-items: center; justify-content: space-between; height: 100%;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 18px; font-weight: 800; color: white; letter-spacing: -0.02em;
+    }
+    .logo-mark {
+      width: 38px; height: 38px; background: var(--red);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 20px; font-weight: 900;
+    }
+    .nav-links { display: flex; gap: 2px; }
+    .nav-link {
+      padding: 8px 18px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.55);
+      transition: all 0.2s var(--ease); background: none;
+    }
+    .nav-link:hover { color: rgba(255,255,255,0.9); }
+    .nav-link.active { color: white; background: rgba(255,255,255,0.08); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .nav-lang {
+      padding: 7px 16px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.2s var(--ease); cursor: pointer; letter-spacing: 0.05em;
+    }
+    .nav-lang:hover { background: rgba(255,255,255,0.15); color: white; }
+    .mobile-menu-btn { display: none; background: none; color: white; font-size: 22px; padding: 6px; }
+
+    /* ===== Hero ===== */
+    .hero {
+      margin-top: 72px; padding: 100px 32px 80px;
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--navy); text-align: center;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(196,30,58,0.15) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 100%, rgba(201,168,76,0.1) 0%, transparent 50%);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 780px; color: white; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 20px; border-radius: 100px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+      font-size: 13px; font-weight: 600; color: var(--gold);
+      margin-bottom: 32px; backdrop-filter: blur(12px); letter-spacing: 0.04em;
+    }
+    .hero h1 {
+      font-size: 50px; font-weight: 900; line-height: 1.2;
+      margin-bottom: 24px; letter-spacing: -0.03em;
+    }
+    .hero h1 .gold {
+      background: linear-gradient(135deg, var(--gold) 0%, #E8D48B 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-size: 17px; color: rgba(255,255,255,0.8);
+      max-width: 560px; margin: 0 auto; line-height: 1.9;
+    }
+
+    /* ===== Common ===== */
+    .section { padding: 120px 32px; }
+    .section-head { text-align: center; margin-bottom: 64px; }
+    .section-tag {
+      display: inline-block; padding: 5px 16px; border-radius: 100px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.15em; margin-bottom: 16px;
+    }
+    .tag-red { color: var(--red); background: var(--red-light); }
+    .tag-gold { color: var(--gold); background: var(--gold-light); }
+    .section-title {
+      font-size: 34px; font-weight: 900; color: var(--gray-900);
+      margin-bottom: 16px; letter-spacing: -0.02em; line-height: 1.35;
+    }
+    .section-sub {
+      font-size: 15px; color: var(--gray-500); max-width: 520px;
+      margin: 0 auto; line-height: 1.9;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+
+    /* ===== Search ===== */
+    .search-section { padding: 0 32px 80px; margin-top: -40px; position: relative; z-index: 2; }
+    .search-bar {
+      max-width: 1240px; margin: 0 auto;
+      background: white; border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      padding: 24px 32px;
+      display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+    }
+    .search-input-wrap {
+      flex: 1; min-width: 240px; position: relative;
+    }
+    .search-input-wrap::before {
+      content: '\1F50D'; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 16px; pointer-events: none;
+    }
+    .search-input {
+      width: 100%; padding: 12px 16px 12px 42px;
+      border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+      font-size: 14px; font-family: inherit; outline: none;
+      transition: border-color 0.2s var(--ease);
+    }
+    .search-input:focus { border-color: var(--red); }
+    .search-select {
+      padding: 12px 16px; border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm); font-size: 14px;
+      font-family: inherit; background: white; color: var(--gray-800);
+      outline: none; cursor: pointer; min-width: 160px;
+      transition: border-color 0.2s var(--ease);
+      -webkit-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23A1A1AA' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center;
+      padding-right: 36px;
+    }
+    .search-select:focus { border-color: var(--red); }
+    .search-btn {
+      padding: 12px 32px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 700; color: white;
+      background: var(--red); transition: all 0.2s var(--ease);
+    }
+    .search-btn:hover { background: var(--red-dark); }
+
+    /* ===== Performers Grid ===== */
+    .performers-bg { background: var(--gray-50); }
+    .perf-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    }
+    .perf-card {
+      background: white; border-radius: var(--radius-lg);
+      overflow: hidden; box-shadow: var(--shadow);
+      transition: all 0.3s var(--ease);
+    }
+    .perf-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-xl); }
+    .perf-cover { height: 140px; position: relative; overflow: hidden; }
+    .perf-cover img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s var(--ease);
+    }
+    .perf-card:hover .perf-cover img { transform: scale(1.06); }
+    .perf-avatar {
+      width: 80px; height: 80px; border-radius: 50%;
+      border: 4px solid white; overflow: hidden;
+      position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      background: var(--gray-100);
+    }
+    .perf-avatar img {
+      width: 100%; height: 100%; object-fit: cover;
+      object-position: center top;
+    }
+    .perf-body { padding: 48px 20px 24px; text-align: center; }
+    .perf-name { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .perf-team { font-size: 12px; color: var(--gray-400); margin-bottom: 16px; }
+    .perf-nums {
+      display: flex; justify-content: center; gap: 20px;
+      margin-bottom: 16px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .perf-num { text-align: center; }
+    .perf-num strong { display: block; font-size: 16px; font-weight: 800; color: var(--gray-800); }
+    .perf-num small { font-size: 10px; color: var(--gray-400); letter-spacing: 0.04em; }
+    .perf-tags { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+    .perf-tag {
+      padding: 3px 10px; border-radius: 100px;
+      font-size: 11px; font-weight: 600;
+      background: var(--gold-light); color: var(--gold);
+    }
+    .perf-btns { display: flex; gap: 8px; }
+    .btn-follow {
+      flex: 1; padding: 10px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 700;
+      color: var(--red); background: var(--red-light);
+      border: 1.5px solid transparent; transition: all 0.2s var(--ease);
+    }
+    .btn-follow:hover { border-color: var(--red); }
+    .btn-follow.following { color: white; background: var(--red); border-color: var(--red); }
+    .btn-tip {
+      flex: 1; padding: 10px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 700;
+      color: var(--gold); background: var(--gold-light);
+      border: 1.5px solid transparent; transition: all 0.2s var(--ease);
+    }
+    .btn-tip:hover { border-color: var(--gold); }
+
+    /* ===== CTA ===== */
+    .cta {
+      padding: 120px 32px; text-align: center;
+      background: linear-gradient(135deg, #8B1425 0%, var(--red) 50%, #D94F6B 100%);
+      color: white; position: relative; overflow: hidden;
+    }
+    .cta::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.06) 0%, transparent 60%);
+    }
+    .cta-inner { position: relative; max-width: 620px; margin: 0 auto; }
+    .cta-inner h2 { font-size: 36px; font-weight: 900; margin-bottom: 20px; line-height: 1.35; }
+    .cta-inner p {
+      font-size: 17px; color: rgba(255,255,255,0.85); margin-bottom: 40px; line-height: 1.9;
+    }
+    .btn-cta {
+      display: inline-block; padding: 17px 52px; border-radius: var(--radius);
+      font-size: 16px; font-weight: 700; color: var(--red);
+      background: white; transition: all 0.25s var(--ease);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+    }
+    .btn-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+
+    /* ===== Modal ===== */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 2000;
+      background: rgba(0,0,0,0.5); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+    }
+    .modal-bg.show { display: flex; }
+    .modal {
+      background: white; border-radius: var(--radius-xl);
+      padding: 40px; max-width: 420px; width: 90%;
+      box-shadow: var(--shadow-xl); position: relative;
+    }
+    .modal h3 { font-size: 20px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+    .modal .modal-sub { font-size: 14px; color: var(--gray-500); text-align: center; margin-bottom: 28px; }
+    .modal-close {
+      position: absolute; top: 16px; right: 20px;
+      background: none; font-size: 22px; color: var(--gray-400); padding: 4px;
+    }
+    .modal-close:hover { color: var(--gray-700); }
+    .tip-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px;
+    }
+    .tip-opt {
+      padding: 12px 8px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 700; text-align: center;
+      background: var(--gold-light); color: var(--gold);
+      border: 2px solid transparent; transition: all 0.2s var(--ease);
+    }
+    .tip-opt:hover, .tip-opt.sel { border-color: var(--gold); background: var(--gold); color: white; }
+    .modal-field { margin-bottom: 20px; }
+    .modal-label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
+    .modal-input {
+      width: 100%; padding: 10px 14px;
+      border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+      font-size: 14px; outline: none; transition: border-color 0.2s;
+      font-family: inherit; resize: vertical;
+    }
+    .modal-input:focus { border-color: var(--gold); }
+    .modal-send {
+      width: 100%; padding: 14px; border-radius: var(--radius-sm);
+      font-size: 15px; font-weight: 700; color: white;
+      background: var(--gold); transition: all 0.2s var(--ease);
+    }
+    .modal-send:hover { background: #B8922E; }
+
+    /* ===== Footer ===== */
+    .footer {
+      background: var(--navy); color: rgba(255,255,255,0.5); padding: 80px 32px 40px;
+    }
+    .footer-grid {
+      max-width: 1240px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px; margin-bottom: 48px;
+    }
+    .footer-brand h3 {
+      font-size: 20px; font-weight: 900; color: white;
+      margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+    }
+    .footer-brand p { font-size: 14px; line-height: 1.9; }
+    .footer h4 {
+      font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.3);
+      text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 20px;
+    }
+    .footer-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-list a {
+      font-size: 14px; transition: color 0.2s; color: rgba(255,255,255,0.5);
+    }
+    .footer-list a:hover { color: white; }
+    .footer-bottom {
+      max-width: 1240px; margin: 0 auto;
+      padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; flex-wrap: wrap; gap: 12px;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1024px) {
+      .perf-grid { grid-template-columns: repeat(2, 1fr); }
+      .search-bar { flex-direction: column; align-items: stretch; }
+      .search-input-wrap { min-width: 100%; }
+      .search-select { min-width: 100%; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .mobile-menu-btn { display: block; }
+      .hero h1 { font-size: 32px; }
+      .hero-sub { font-size: 15px; }
+      .hero { padding: 80px 20px 60px; }
+      .section { padding: 80px 20px; }
+      .section-title { font-size: 26px; }
+      .perf-grid { grid-template-columns: 1fr; max-width: 360px; margin: 0 auto; }
+      .search-section { padding: 0 20px 60px; }
+      .search-bar { padding: 20px; }
+      .cta { padding: 80px 20px; }
+      .cta-inner h2 { font-size: 26px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-mark">祭</div>
+      <span data-ja="祭りコネクト" data-en="Matsuri Connect">祭りコネクト</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="festivals.html" class="nav-link" data-ja="祭りを探す" data-en="Festivals">祭りを探す</a>
+      <a href="performers.html" class="nav-link active" data-ja="推しを見つける" data-en="Performers">推しを見つける</a>
+      <a href="index.html#events" class="nav-link" data-ja="イベント" data-en="Events">イベント</a>
+      <a href="supporter.html" class="nav-link" data-ja="参加する" data-en="Join">参加する</a>
+      <a href="teams.html" class="nav-link" data-ja="チームを探す" data-en="Teams">チームを探す</a>
+    </div>
+    <div class="nav-actions">
+      <a href="login.html" class="nav-lang" style="background:var(--red);color:white;border-color:var(--red);" data-ja="ログイン" data-en="Login">ログイン</a>
+      <button class="nav-lang" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="mobile-menu-btn" onclick="toggleMobile()">&#9776;</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-tag" data-ja="祭りの担い手を発見し、応援する" data-en="Discover and Support Festival Performers">祭りの担い手を発見し、応援する</div>
+    <h1>
+      <span class="gold" data-ja="推しを見つける" data-en="Find Your Favorite">推しを見つける</span>
+    </h1>
+    <p class="hero-sub" data-ja="阿波踊り、よさこい、ねぶた。日本の祭りを支える担い手たちを発見し、フォローして、投げ銭で直接応援しよう。あなたの推しが、きっと見つかる。" data-en="Awa Odori, Yosakoi, Nebuta. Discover the performers who keep Japan's festivals alive. Follow them, support them with tips, and find your favorite.">阿波踊り、よさこい、ねぶた。日本の祭りを支える担い手たちを発見し、フォローして、投げ銭で直接応援しよう。あなたの推しが、きっと見つかる。</p>
+  </div>
+</section>
+
+<!-- Search -->
+<div class="search-section">
+  <div class="search-bar">
+    <div class="search-input-wrap">
+      <input type="text" class="search-input" data-ja-placeholder="担い手の名前やチーム名で検索..." data-en-placeholder="Search by performer or team name..." placeholder="担い手の名前やチーム名で検索...">
+    </div>
+    <select class="search-select" id="filterType">
+      <option value="all" data-ja="全て" data-en="All Types">全て</option>
+      <option value="awa" data-ja="阿波踊り" data-en="Awa Odori">阿波踊り</option>
+      <option value="yosakoi" data-ja="よさこい" data-en="Yosakoi">よさこい</option>
+      <option value="nebuta" data-ja="ねぶた" data-en="Nebuta">ねぶた</option>
+      <option value="taiko" data-ja="和太鼓" data-en="Taiko">和太鼓</option>
+      <option value="other" data-ja="その他" data-en="Other">その他</option>
+    </select>
+    <select class="search-select" id="sortType">
+      <option value="popular" data-ja="人気順" data-en="Most Popular">人気順</option>
+      <option value="newest" data-ja="新着順" data-en="Newest">新着順</option>
+      <option value="rating" data-ja="評価順" data-en="Highest Rated">評価順</option>
+    </select>
+    <button class="search-btn" data-ja="検索" data-en="Search">検索</button>
+  </div>
+</div>
+
+<!-- Performers Grid -->
+<section class="section performers-bg" style="padding-top:60px;">
+  <div class="wrap">
+    <div class="perf-grid">
+
+      <!-- 1. 山田 翔太 -->
+      <div class="perf-card">
+        <div class="perf-cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Women_wearing_Kasa_hats_dance_the_Awa_Odori_-_Aug_13%2C_2018_%281%29.jpg" alt="阿波踊り">
+          <div class="perf-avatar">
+            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop&crop=face" alt="山田 翔太">
+          </div>
+        </div>
+        <div class="perf-body">
+          <div class="perf-name" data-ja="山田 翔太" data-en="Shota Yamada">山田 翔太</div>
+          <div class="perf-team" data-ja="阪大連 / 阿波踊り" data-en="Handai-ren / Awa Odori">阪大連 / 阿波踊り</div>
+          <div class="perf-nums">
+            <div class="perf-num"><strong>2,847</strong><small data-ja="フォロワー" data-en="Followers">フォロワー</small></div>
+            <div class="perf-num"><strong>48</strong><small data-ja="出演" data-en="Shows">出演</small></div>
+            <div class="perf-num"><strong>4.9</strong><small data-ja="評価" data-en="Rating">評価</small></div>
+          </div>
+          <div class="perf-tags">
+            <span class="perf-tag" data-ja="男踊り" data-en="Male Dance">男踊り</span>
+            <span class="perf-tag" data-ja="10年選手" data-en="10yr Vet">10年選手</span>
+          </div>
+          <div class="perf-btns">
+            <button class="btn-follow following">フォロー中</button>
+            <button class="btn-tip" onclick="openTip('山田 翔太','Shota Yamada')">投げ銭</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 佐藤 美咲 -->
+      <div class="perf-card">
+        <div class="perf-cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Yosakoi_Performers_at_Kochi_Yosakoi_Matsuri_2008_40.jpg" alt="よさこい">
+          <div class="perf-avatar">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&crop=face" alt="佐藤 美咲">
+          </div>
+        </div>
+        <div class="perf-body">
+          <div class="perf-name" data-ja="佐藤 美咲" data-en="Misaki Sato">佐藤 美咲</div>
+          <div class="perf-team" data-ja="阪大連 / 阿波踊り" data-en="Handai-ren / Awa Odori">阪大連 / 阿波踊り</div>
+          <div class="perf-nums">
+            <div class="perf-num"><strong>2,103</strong><small data-ja="フォロワー" data-en="Followers">フォロワー</small></div>
+            <div class="perf-num"><strong>42</strong><small data-ja="出演" data-en="Shows">出演</small></div>
+            <div class="perf-num"><strong>4.8</strong><small data-ja="評価" data-en="Rating">評価</small></div>
+          </div>
+          <div class="perf-tags">
+            <span class="perf-tag" data-ja="女踊り" data-en="Female Dance">女踊り</span>
+            <span class="perf-tag" data-ja="8年選手" data-en="8yr Vet">8年選手</span>
+          </div>
+          <div class="perf-btns">
+            <button class="btn-follow">フォローする</button>
+            <button class="btn-tip" onclick="openTip('佐藤 美咲','Misaki Sato')">投げ銭</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 田中 拓海 -->
+      <div class="perf-card">
+        <div class="perf-cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Women_wearing_Kasa_hats_dance_the_Awa_Odori_-_Aug_13%2C_2018_%281%29.jpg" alt="阿波踊り">
+          <div class="perf-avatar">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face" alt="田中 拓海">
+          </div>
+        </div>
+        <div class="perf-body">
+          <div class="perf-name" data-ja="田中 拓海" data-en="Takumi Tanaka">田中 拓海</div>
+          <div class="perf-team" data-ja="天水連 / 阿波踊り" data-en="Tensui-ren / Awa Odori">天水連 / 阿波踊り</div>
+          <div class="perf-nums">
+            <div class="perf-num"><strong>1,856</strong><small data-ja="フォロワー" data-en="Followers">フォロワー</small></div>
+            <div class="perf-num"><strong>35</strong><small data-ja="出演" data-en="Shows">出演</small></div>
+            <div class="perf-num"><strong>4.7</strong><small data-ja="評価" data-en="Rating">評価</small></div>
+          </div>
+          <div class="perf-tags">
+            <span class="perf-tag" data-ja="男踊り" data-en="Male Dance">男踊り</span>
+            <span class="perf-tag" data-ja="リーダー" data-en="Leader">リーダー</span>
+          </div>
+          <div class="perf-btns">
+            <button class="btn-follow">フォローする</button>
+            <button class="btn-tip" onclick="openTip('田中 拓海','Takumi Tanaka')">投げ銭</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 鈴木 あかり -->
+      <div class="perf-card">
+        <div class="perf-cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Yosakoi_Performers_at_Kochi_Yosakoi_Matsuri_2008_40.jpg" alt="よさこい">
+          <div class="perf-avatar">
+            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face" alt="鈴木 あかり">
+          </div>
+        </div>
+        <div class="perf-body">
+          <div class="perf-name" data-ja="鈴木 あかり" data-en="Akari Suzuki">鈴木 あかり</div>
+          <div class="perf-team" data-ja="ほにや / よさこい" data-en="Honiya / Yosakoi">ほにや / よさこい</div>
+          <div class="perf-nums">
+            <div class="perf-num"><strong>3,291</strong><small data-ja="フォロワー" data-en="Followers">フォロワー</small></div>
+            <div class="perf-num"><strong>56</strong><small data-ja="出演" data-en="Shows">出演</small></div>
+            <div class="perf-num"><strong>4.9</strong><small data-ja="評価" data-en="Rating">評価</small></div>
+          </div>
+          <div class="perf-tags">
+            <span class="perf-tag" data-ja="よさこい" data-en="Yosakoi">よさこい</span>
+            <span class="perf-tag" data-ja="チームリーダー" data-en="Team Leader">チームリーダー</span>
+          </div>
+          <div class="perf-btns">
+            <button class="btn-follow">フォローする</button>
+            <button class="btn-tip" onclick="openTip('鈴木 あかり','Akari Suzuki')">投げ銭</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. 高橋 大輝 -->
+      <div class="perf-card">
+        <div class="perf-cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Yosakoi_Performers_at_Kochi_Yosakoi_Matsuri_2008_40.jpg" alt="よさこい">
+          <div class="perf-avatar">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face" alt="高橋 大輝">
+          </div>
+        </div>
+        <div class="perf-body">
+          <div class="perf-name" data-ja="高橋 大輝" data-en="Daiki Takahashi">高橋 大輝</div>
+          <div class="perf-team" data-ja="十人十彩 / よさこい" data-en="Junin Toiro / Yosakoi">十人十彩 / よさこい</div>
+          <div class="perf-nums">
+            <div class="perf-num"><strong>2,567</strong><small data-ja="フォロワー" data-en="Followers">フォロワー</small></div>
+            <div class="perf-num"><strong>44</strong><small data-ja="出演" data-en="Shows">出演</small></div>
+            <div class="perf-num"><strong>4.8</strong><small data-ja="評価" data-en="Rating">評価</small></div>
+          </div>
+          <div class="perf-tags">
+            <span class="perf-tag" data-ja="よさこい" data-en="Yosakoi">よさこい</span>
+            <span class="perf-tag" data-ja="振付師" data-en="Choreographer">振付師</span>
+          </div>
+          <div class="perf-btns">
+            <button class="btn-follow">フォローする</button>
+            <button class="btn-tip" onclick="openTip('高橋 大輝','Daiki Takahashi')">投げ銭</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. 中村 さくら -->
+      <div class="perf-card">
+        <div class="perf-cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Women_wearing_Kasa_hats_dance_the_Awa_Odori_-_Aug_13%2C_2018_%281%29.jpg" alt="阿波踊り">
+          <div class="perf-avatar">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face" alt="中村 さくら">
+          </div>
+        </div>
+        <div class="perf-body">
+          <div class="perf-name" data-ja="中村 さくら" data-en="Sakura Nakamura">中村 さくら</div>
+          <div class="perf-team" data-ja="旭連 / 阿波踊り" data-en="Asahi-ren / Awa Odori">旭連 / 阿波踊り</div>
+          <div class="perf-nums">
+            <div class="perf-num"><strong>1,432</strong><small data-ja="フォロワー" data-en="Followers">フォロワー</small></div>
+            <div class="perf-num"><strong>28</strong><small data-ja="出演" data-en="Shows">出演</small></div>
+            <div class="perf-num"><strong>4.6</strong><small data-ja="評価" data-en="Rating">評価</small></div>
+          </div>
+          <div class="perf-tags">
+            <span class="perf-tag" data-ja="女踊り" data-en="Female Dance">女踊り</span>
+            <span class="perf-tag" data-ja="新人" data-en="Newcomer">新人</span>
+          </div>
+          <div class="perf-btns">
+            <button class="btn-follow">フォローする</button>
+            <button class="btn-tip" onclick="openTip('中村 さくら','Sakura Nakamura')">投げ銭</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. 伊藤 健太 -->
+      <div class="perf-card">
+        <div class="perf-cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Yosakoi_Performers_at_Kochi_Yosakoi_Matsuri_2008_40.jpg" alt="よさこい">
+          <div class="perf-avatar">
+            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face" alt="伊藤 健太">
+          </div>
+        </div>
+        <div class="perf-body">
+          <div class="perf-name" data-ja="伊藤 健太" data-en="Kenta Ito">伊藤 健太</div>
+          <div class="perf-team" data-ja="夢源風人 / よさこい" data-en="Mugenkazabito / Yosakoi">夢源風人 / よさこい</div>
+          <div class="perf-nums">
+            <div class="perf-num"><strong>1,890</strong><small data-ja="フォロワー" data-en="Followers">フォロワー</small></div>
+            <div class="perf-num"><strong>38</strong><small data-ja="出演" data-en="Shows">出演</small></div>
+            <div class="perf-num"><strong>4.7</strong><small data-ja="評価" data-en="Rating">評価</small></div>
+          </div>
+          <div class="perf-tags">
+            <span class="perf-tag" data-ja="よさこい" data-en="Yosakoi">よさこい</span>
+            <span class="perf-tag" data-ja="5年選手" data-en="5yr Vet">5年選手</span>
+          </div>
+          <div class="perf-btns">
+            <button class="btn-follow">フォローする</button>
+            <button class="btn-tip" onclick="openTip('伊藤 健太','Kenta Ito')">投げ銭</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. 渡辺 ゆい -->
+      <div class="perf-card">
+        <div class="perf-cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Women_wearing_Kasa_hats_dance_the_Awa_Odori_-_Aug_13%2C_2018_%281%29.jpg" alt="阿波踊り">
+          <div class="perf-avatar">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face" alt="渡辺 ゆい">
+          </div>
+        </div>
+        <div class="perf-body">
+          <div class="perf-name" data-ja="渡辺 ゆい" data-en="Yui Watanabe">渡辺 ゆい</div>
+          <div class="perf-team" data-ja="天水連 / 阿波踊り" data-en="Tensui-ren / Awa Odori">天水連 / 阿波踊り</div>
+          <div class="perf-nums">
+            <div class="perf-num"><strong>2,234</strong><small data-ja="フォロワー" data-en="Followers">フォロワー</small></div>
+            <div class="perf-num"><strong>41</strong><small data-ja="出演" data-en="Shows">出演</small></div>
+            <div class="perf-num"><strong>4.8</strong><small data-ja="評価" data-en="Rating">評価</small></div>
+          </div>
+          <div class="perf-tags">
+            <span class="perf-tag" data-ja="女踊り" data-en="Female Dance">女踊り</span>
+            <span class="perf-tag" data-ja="お囃子" data-en="Ohayashi">お囃子</span>
+          </div>
+          <div class="perf-btns">
+            <button class="btn-follow">フォローする</button>
+            <button class="btn-tip" onclick="openTip('渡辺 ゆい','Yui Watanabe')">投げ銭</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="cta-inner">
+    <h2 data-ja="あなたの応援が、担い手の力になる" data-en="Your Support Empowers Performers">あなたの応援が、担い手の力になる</h2>
+    <p data-ja="フォロー、投げ銭、イベント参加。あなたにできる応援の形で、日本の祭り文化を支える担い手たちを応援しよう。" data-en="Follow, tip, attend events. Support the performers who keep Japan's festival culture alive, in whatever way works for you.">フォロー、投げ銭、イベント参加。あなたにできる応援の形で、日本の祭り文化を支える担い手たちを応援しよう。</p>
+    <a href="supporter.html" class="btn-cta" data-ja="サポーターになる" data-en="Become a Supporter">サポーターになる</a>
+    <a href="register-performer.html" class="btn-cta" style="background:transparent;border:2px solid white;color:white;margin-left:16px;" data-ja="担い手として登録" data-en="Register as Performer">担い手として登録</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>
+        <span style="display:inline-flex;width:32px;height:32px;background:var(--red);border-radius:8px;align-items:center;justify-content:center;font-size:16px;color:white;">祭</span>
+        <span data-ja="祭りコネクト" data-en="Matsuri Connect">祭りコネクト</span>
+      </h3>
+      <p data-ja="日本の祭り文化を、次の世代へ、そして世界へ。踊っているだけで稼げる世界を目指して。" data-en="Bridging Japan's festival culture to the next generation and the world.">日本の祭り文化を、次の世代へ、そして世界へ。踊っているだけで稼げる世界を目指して。</p>
+    </div>
+    <div>
+      <h4 data-ja="祭りを探す" data-en="DISCOVER">祭りを探す</h4>
+      <ul class="footer-list">
+        <li><a href="festivals.html" data-ja="注目の祭り" data-en="Featured Festivals">注目の祭り</a></li>
+        <li><a href="index.html#events" data-ja="イベント" data-en="Events">イベント</a></li>
+        <li><a href="festivals.html" data-ja="エリアから探す" data-en="By Region">エリアから探す</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-ja="参加する" data-en="PARTICIPATE">参加する</h4>
+      <ul class="footer-list">
+        <li><a href="supporter.html" data-ja="サポーターになる" data-en="Become a Supporter">サポーターになる</a></li>
+        <li><a href="teams.html" data-ja="チームに参加する" data-en="Join a Team">チームに参加する</a></li>
+        <li><a href="performers.html" data-ja="担い手を応援する" data-en="Support Performers">担い手を応援する</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-ja="情報" data-en="INFO">情報</h4>
+      <ul class="footer-list">
+        <li><a href="index.html#culture" data-ja="私たちのビジョン" data-en="Our Vision">私たちのビジョン</a></li>
+        <li><a href="login.html" data-ja="ログイン" data-en="Login">ログイン</a></li>
+        <li><a href="register-performer.html" data-ja="担い手として登録" data-en="Register as Performer">担い手として登録</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 <span data-ja="祭り文化機構 / 合同会社もちもつ" data-en="Matsuri Culture Org / Mochimotsu LLC">祭り文化機構 / 合同会社もちもつ</span></span>
+    <span style="color: rgba(255,255,255,0.3);">
+      <span data-ja="プライバシーポリシー" data-en="Privacy">プライバシーポリシー</span> &middot;
+      <span data-ja="利用規約" data-en="Terms">利用規約</span>
+    </span>
+  </div>
+</footer>
+
+<!-- Tip Modal -->
+<div class="modal-bg" id="tipModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeTip()">&times;</button>
+    <h3 id="tipName"></h3>
+    <p class="modal-sub" data-ja="あなたの応援が、担い手の力になります" data-en="Your support empowers performers">あなたの応援が、担い手の力になります</p>
+    <div class="tip-grid">
+      <button class="tip-opt" onclick="pickTip(this)">&yen;100</button>
+      <button class="tip-opt" onclick="pickTip(this)">&yen;500</button>
+      <button class="tip-opt sel" onclick="pickTip(this)">&yen;1,000</button>
+      <button class="tip-opt" onclick="pickTip(this)">&yen;5,000</button>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label" data-ja="応援メッセージ（任意）" data-en="Message (optional)">応援メッセージ（任意）</label>
+      <textarea class="modal-input" rows="2" placeholder=""></textarea>
+    </div>
+    <button class="modal-send" data-ja="応援を送る" data-en="Send Support">応援を送る</button>
+  </div>
+</div>
+
+<script>
+let lang = 'ja';
+function toggleLang() {
+  lang = lang === 'ja' ? 'en' : 'ja';
+  document.getElementById('langBtn').textContent = lang === 'ja' ? 'EN' : 'JP';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-ja][data-en]').forEach(el => {
+    el.innerHTML = el.getAttribute('data-' + lang);
+  });
+  // Update select options
+  document.querySelectorAll('select option').forEach(opt => {
+    const ja = opt.getAttribute('data-ja');
+    const en = opt.getAttribute('data-en');
+    if (ja && en) opt.textContent = lang === 'ja' ? ja : en;
+  });
+  // Update search placeholder
+  const searchInput = document.querySelector('.search-input');
+  if (searchInput) {
+    searchInput.placeholder = lang === 'ja'
+      ? searchInput.getAttribute('data-ja-placeholder')
+      : searchInput.getAttribute('data-en-placeholder');
+  }
+  // Update follow buttons
+  document.querySelectorAll('.btn-follow').forEach(btn => {
+    const on = btn.classList.contains('following');
+    btn.textContent = on
+      ? (lang === 'ja' ? 'フォロー中' : 'Following')
+      : (lang === 'ja' ? 'フォローする' : 'Follow');
+  });
+  // Update tip buttons
+  document.querySelectorAll('.btn-tip').forEach(btn => {
+    btn.textContent = lang === 'ja' ? '投げ銭' : 'Tip';
+  });
+}
+
+// Follow toggle
+document.querySelectorAll('.btn-follow').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('following');
+    const on = btn.classList.contains('following');
+    btn.textContent = on
+      ? (lang === 'ja' ? 'フォロー中' : 'Following')
+      : (lang === 'ja' ? 'フォローする' : 'Follow');
+  });
+});
+
+// Tip modal
+function openTip(ja, en) {
+  const name = lang === 'ja' ? ja : en;
+  document.getElementById('tipName').textContent =
+    lang === 'ja' ? name + ' に投げ銭' : 'Tip ' + name;
+  document.getElementById('tipModal').classList.add('show');
+}
+function closeTip() { document.getElementById('tipModal').classList.remove('show'); }
+function pickTip(el) {
+  el.parentElement.querySelectorAll('.tip-opt').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+document.getElementById('tipModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeTip();
+});
+
+// Mobile menu
+let mobileOpen = false;
+function toggleMobile() {
+  const el = document.getElementById('navLinks');
+  mobileOpen = !mobileOpen;
+  el.style.cssText = mobileOpen
+    ? 'display:flex;position:absolute;top:72px;left:0;right:0;background:rgba(15,15,26,0.98);flex-direction:column;padding:16px 24px;gap:4px;'
+    : '';
+}
+</script>
+</body>
+</html>

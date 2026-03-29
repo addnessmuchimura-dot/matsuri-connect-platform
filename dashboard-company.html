@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>企業ダッシュボード | 祭りコネクト</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #C41E3A;
+      --gold: #C9A84C;
+      --navy: #0F0F1A;
+      --sidebar-w: 260px;
+      --bg: #FAFAFA;
+      --white: #FFFFFF;
+      --gray-100: #F3F4F6;
+      --gray-200: #E5E7EB;
+      --gray-300: #D1D5DB;
+      --gray-400: #9CA3AF;
+      --gray-500: #6B7280;
+      --gray-600: #4B5563;
+      --gray-700: #374151;
+      --gray-800: #1F2937;
+      --green: #10B981;
+      --green-bg: #D1FAE5;
+      --blue: #3B82F6;
+      --blue-bg: #DBEAFE;
+      --yellow: #F59E0B;
+      --yellow-bg: #FEF3C7;
+      --red-bg: #FEE2E8;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--gray-800);
+      line-height: 1.6;
+    }
+
+    /* ===== Sidebar ===== */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-logo .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--red);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .sidebar-logo span {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.02em;
+    }
+
+    .sidebar-label {
+      padding: 20px 20px 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.35);
+      font-weight: 600;
+    }
+
+    .sidebar nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0;
+    }
+
+    .sidebar nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 20px;
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+    }
+
+    .sidebar nav a:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .sidebar nav a.active {
+      color: #fff;
+      background: rgba(255,255,255,0.08);
+      border-left-color: var(--red);
+    }
+
+    .sidebar nav a .nav-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .sidebar nav a .badge {
+      margin-left: auto;
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 10px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-footer .avatar {
+      width: 32px; height: 32px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .sidebar-footer .user-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sidebar-footer .user-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-footer .user-role {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* ===== Mobile hamburger ===== */
+    .hamburger {
+      display: none;
+      position: fixed;
+      top: 16px; left: 16px;
+      z-index: 200;
+      background: var(--navy);
+      border: none;
+      color: #fff;
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      font-size: 20px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 90;
+    }
+
+    /* ===== Main content ===== */
+    .main {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+    }
+
+    /* ===== Header ===== */
+    .header {
+      position: sticky;
+      top: 0;
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 50;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .header-company {
+      font-size: 14px;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+
+    .header-btn {
+      position: relative;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--gray-500);
+      padding: 6px;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+
+    .header-btn:hover { background: var(--gray-100); }
+
+    .header-btn .dot {
+      position: absolute;
+      top: 4px; right: 4px;
+      width: 8px; height: 8px;
+      background: var(--red);
+      border-radius: 50%;
+      border: 2px solid var(--white);
+    }
+
+    .btn-logout {
+      background: none;
+      border: 1px solid var(--gray-200);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .btn-logout:hover {
+      background: var(--gray-100);
+      border-color: var(--gray-300);
+    }
+
+    /* ===== Content ===== */
+    .content {
+      padding: 28px 32px 48px;
+      max-width: 1280px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title .icon { font-size: 20px; }
+
+    /* ===== KPI Cards ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-200);
+    }
+
+    .kpi-card .kpi-label {
+      font-size: 13px;
+      color: var(--gray-500);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .kpi-card .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gray-800);
+      line-height: 1.2;
+    }
+
+    .kpi-card .kpi-sub {
+      font-size: 12px;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .kpi-card .kpi-sub.up { color: var(--green); }
+    .kpi-card .kpi-sub.down { color: var(--red); }
+
+    .kpi-card .kpi-icon {
+      float: right;
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .kpi-icon.events { background: #EDE9FE; color: #7C3AED; }
+    .kpi-icon.applications { background: #FEE2E8; color: var(--red); }
+    .kpi-icon.sponsors { background: #FEF3C7; color: var(--yellow); }
+    .kpi-icon.reach { background: #DBEAFE; color: var(--blue); }
+
+    /* ===== Event Cards ===== */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .event-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+
+    .event-card:hover { box-shadow: var(--shadow-md); }
+
+    .event-img {
+      height: 140px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 12px;
+    }
+
+    .event-img.awa { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .event-img.yosakoi { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+    .event-img.gion { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+
+    .event-img .status-badge {
+      position: absolute;
+      top: 12px; right: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-green { background: rgba(16,185,129,0.9); color: #fff; }
+    .badge-blue { background: rgba(59,130,246,0.9); color: #fff; }
+    .badge-gray { background: rgba(107,114,128,0.9); color: #fff; }
+    .badge-orange { background: rgba(245,158,11,0.9); color: #fff; }
+
+    .event-body { padding: 16px; }
+
+    .event-body h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .event-meta {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .progress-wrap {
+      margin-top: 8px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--gray-200);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--red);
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+
+    .progress-fill.warning { background: var(--yellow); }
+    .progress-fill.full { background: var(--green); }
+
+    /* ===== Table ===== */
+    .table-wrap {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-200);
+      overflow-x: auto;
+      margin-bottom: 32px;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .table-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .table-search {
+      padding: 8px 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      width: 240px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .table-search:focus { border-color: var(--red); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+    }
+
+    thead th {
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray-500);
+      text-align: left;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--gray-200);
+      background: var(--gray-100);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 12px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--gray-100);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover { background: #FAFBFC; }
+
+    .status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-confirmed { background: var(--green-bg); color: #065F46; }
+    .status-pending { background: var(--yellow-bg); color: #92400E; }
+    .status-cancelled { background: var(--red-bg); color: #991B1B; }
+
+    /* ===== Sponsor Cards ===== */
+    .sponsor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .sponsor-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-200);
+      padding: 22px;
+      position: relative;
+    }
+
+    .sponsor-card.gold { border-top: 3px solid var(--gold); }
+    .sponsor-card.silver { border-top: 3px solid #9CA3AF; }
+    .sponsor-card.available { border-top: 3px solid var(--gray-300); border-style: dashed; }
+
+    .sponsor-tier {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tier-gold { background: #FEF3C7; color: #92400E; }
+    .tier-silver { background: var(--gray-100); color: var(--gray-600); }
+    .tier-available { background: var(--blue-bg); color: #1E40AF; }
+
+    .sponsor-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .sponsor-price {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--gray-800);
+      margin-bottom: 12px;
+    }
+
+    .sponsor-price span {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-400);
+    }
+
+    .sponsor-features {
+      list-style: none;
+      margin-bottom: 16px;
+    }
+
+    .sponsor-features li {
+      font-size: 13px;
+      color: var(--gray-600);
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sponsor-features li::before {
+      content: "\2713";
+      color: var(--green);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .sponsor-status-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .badge-active { background: var(--green-bg); color: #065F46; }
+
+    .btn-apply {
+      display: inline-block;
+      padding: 10px 24px;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s;
+    }
+
+    .btn-apply:hover { opacity: 0.9; }
+
+    /* ===== Revenue ===== */
+    .revenue-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .revenue-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-200);
+      padding: 22px;
+    }
+
+    .revenue-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .revenue-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .rev-item .rev-label {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-bottom: 2px;
+    }
+
+    .rev-item .rev-value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .rev-item .rev-value.warning { color: var(--yellow); }
+
+    /* Bar chart */
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 20px;
+      height: 140px;
+      padding: 16px 0 0;
+    }
+
+    .chart-bar-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .chart-bar {
+      width: 48px;
+      border-radius: 6px 6px 0 0;
+      transition: height 0.6s ease;
+    }
+
+    .chart-label {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+
+    .chart-value {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 4px;
+    }
+
+    /* ===== Messages ===== */
+    .msg-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-200);
+      padding: 22px;
+    }
+
+    .msg-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .msg-item:last-child { border-bottom: none; }
+
+    .msg-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .msg-icon.new-apps { background: #FEE2E8; }
+    .msg-icon.team { background: #DBEAFE; }
+    .msg-icon.admin { background: #FEF3C7; }
+
+    .msg-text {
+      flex: 1;
+    }
+
+    .msg-text .msg-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .msg-text .msg-desc {
+      font-size: 12px;
+      color: var(--gray-500);
+    }
+
+    .msg-count {
+      background: var(--red);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 12px;
+    }
+
+    .msg-count.low {
+      background: var(--gray-400);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .events-grid { grid-template-columns: repeat(2, 1fr); }
+      .sponsor-grid { grid-template-columns: repeat(2, 1fr); }
+      .revenue-section { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.open { display: block; }
+      .hamburger { display: flex; }
+      .main { margin-left: 0; }
+      .header { padding: 0 16px 0 60px; }
+      .content { padding: 20px 16px 40px; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .events-grid { grid-template-columns: 1fr; }
+      .sponsor-grid { grid-template-columns: 1fr; }
+      .header-company { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .revenue-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hamburger (mobile) -->
+  <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">&#9776;</button>
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">&#127905;</div>
+      <span data-ja="祭りコネクト" data-en="Matsuri Connect">祭りコネクト</span>
+    </div>
+    <div class="sidebar-label" data-ja="メニュー" data-en="Menu">メニュー</div>
+    <nav>
+      <a href="#" class="active">
+        <span class="nav-icon">&#9632;</span>
+        <span data-ja="ダッシュボード" data-en="Dashboard">ダッシュボード</span>
+      </a>
+      <a href="#">
+        <span class="nav-icon">&#127915;</span>
+        <span data-ja="出展イベント" data-en="Exhibition Events">出展イベント</span>
+        <span class="badge">3</span>
+      </a>
+      <a href="#">
+        <span class="nav-icon">&#11088;</span>
+        <span data-ja="スポンサー枠" data-en="Sponsorship Slots">スポンサー枠</span>
+      </a>
+      <a href="#">
+        <span class="nav-icon">&#128203;</span>
+        <span data-ja="応募状況" data-en="Applications">応募状況</span>
+        <span class="badge">12</span>
+      </a>
+      <a href="#">
+        <span class="nav-icon">&#128172;</span>
+        <span data-ja="メッセージ" data-en="Messages">メッセージ</span>
+        <span class="badge">3</span>
+      </a>
+      <a href="#">
+        <span class="nav-icon">&#128179;</span>
+        <span data-ja="請求・支払い" data-en="Billing & Payments">請求・支払い</span>
+      </a>
+      <a href="#">
+        <span class="nav-icon">&#127970;</span>
+        <span data-ja="企業プロフィール" data-en="Company Profile">企業プロフィール</span>
+      </a>
+      <a href="#">
+        <span class="nav-icon">&#9881;</span>
+        <span data-ja="設定" data-en="Settings">設定</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="index.html" style="color:rgba(255,255,255,0.5);text-decoration:none;display:block;margin-bottom:12px;font-size:13px;" data-ja="← サイトに戻る" data-en="← Back to Site">← サイトに戻る</a>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar">S</div>
+        <div class="user-info">
+          <div class="user-name" data-ja="管理者" data-en="Admin">管理者</div>
+          <div class="user-role" data-ja="株式会社サントリー" data-en="Suntory Holdings">株式会社サントリー</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="header-title" data-ja="ダッシュボード" data-en="Dashboard">ダッシュボード</h1>
+      <div class="header-right">
+        <span class="header-company" data-ja="株式会社サントリー" data-en="Suntory Holdings Ltd.">株式会社サントリー</span>
+        <button class="header-btn" aria-label="Notifications">
+          &#128276;
+          <span class="dot"></span>
+        </button>
+        <a href="login.html" class="btn-logout" style="text-decoration:none;" data-ja="ログアウト" data-en="Logout">ログアウト</a>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon events">&#127915;</div>
+          <div class="kpi-label" data-ja="出展中イベント" data-en="Active Events">出展中イベント</div>
+          <div class="kpi-value">3<span style="font-size:16px;font-weight:500;color:var(--gray-400);">件</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon applications">&#128203;</div>
+          <div class="kpi-label" data-ja="今月の応募数" data-en="Applications This Month">今月の応募数</div>
+          <div class="kpi-value">247<span style="font-size:16px;font-weight:500;color:var(--gray-400);">件</span></div>
+          <div class="kpi-sub up" data-ja="前月比 +32%" data-en="+32% vs last month">&#9650; 前月比 +32%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon sponsors">&#11088;</div>
+          <div class="kpi-label" data-ja="スポンサー契約数" data-en="Sponsorship Contracts">スポンサー契約数</div>
+          <div class="kpi-value">5<span style="font-size:16px;font-weight:500;color:var(--gray-400);">件</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon reach">&#128101;</div>
+          <div class="kpi-label" data-ja="総リーチ数" data-en="Total Reach">総リーチ数</div>
+          <div class="kpi-value">89,400<span style="font-size:16px;font-weight:500;color:var(--gray-400);">人</span></div>
+          <div class="kpi-sub up" data-ja="前月比 +18%" data-en="+18% vs last month">&#9650; 前月比 +18%</div>
+        </div>
+      </div>
+
+      <!-- Event Cards -->
+      <div class="section-title">
+        <span class="icon">&#127915;</span>
+        <span data-ja="出展イベント一覧" data-en="Exhibition Events">出展イベント一覧</span>
+      </div>
+      <div class="events-grid">
+        <!-- Event 1 -->
+        <div class="event-card">
+          <div class="event-img awa">
+            <span class="status-badge badge-green" data-ja="募集中" data-en="Open">募集中</span>
+          </div>
+          <div class="event-body">
+            <h3 data-ja="阿波おどりサマーフェス 2026" data-en="Awa Odori Summer Fest 2026">阿波おどりサマーフェス 2026</h3>
+            <div class="event-meta">
+              <span data-ja="&#128205; 徳島県徳島市" data-en="&#128205; Tokushima">&#128205; 徳島県徳島市</span>
+              <span data-ja="&#128197; 2026年8月12日〜15日" data-en="&#128197; Aug 12-15, 2026">&#128197; 2026年8月12日〜15日</span>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-label">
+                <span data-ja="応募状況" data-en="Applications">応募状況</span>
+                <span>247 / 300</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:82.3%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Event 2 -->
+        <div class="event-card">
+          <div class="event-img yosakoi">
+            <span class="status-badge badge-green" data-ja="募集中" data-en="Open">募集中</span>
+          </div>
+          <div class="event-body">
+            <h3 data-ja="よさこいナイト sponsored by サントリー" data-en="Yosakoi Night sponsored by Suntory">よさこいナイト sponsored by サントリー</h3>
+            <div class="event-meta">
+              <span data-ja="&#128205; 高知県高知市" data-en="&#128205; Kochi">&#128205; 高知県高知市</span>
+              <span data-ja="&#128197; 2026年8月9日" data-en="&#128197; Aug 9, 2026">&#128197; 2026年8月9日</span>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-label">
+                <span data-ja="応募状況" data-en="Applications">応募状況</span>
+                <span>180 / 200</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:90%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Event 3 -->
+        <div class="event-card">
+          <div class="event-img gion">
+            <span class="status-badge badge-orange" data-ja="残りわずか" data-en="Almost Full">残りわずか</span>
+          </div>
+          <div class="event-body">
+            <h3 data-ja="祇園祭 特別観覧プラン" data-en="Gion Matsuri Special Viewing Plan">祇園祭 特別観覧プラン</h3>
+            <div class="event-meta">
+              <span data-ja="&#128205; 京都府京都市" data-en="&#128205; Kyoto">&#128205; 京都府京都市</span>
+              <span data-ja="&#128197; 2026年7月17日" data-en="&#128197; Jul 17, 2026">&#128197; 2026年7月17日</span>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-label">
+                <span data-ja="応募状況" data-en="Applications">応募状況</span>
+                <span>95 / 100</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill warning" style="width:95%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Applicants Table -->
+      <div class="table-wrap">
+        <div class="table-header">
+          <h2 data-ja="応募者一覧" data-en="Applicant List">&#128203; 応募者一覧</h2>
+          <input type="text" class="table-search" placeholder="応募者を検索..." data-ja-placeholder="応募者を検索..." data-en-placeholder="Search applicants...">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-ja="応募者名" data-en="Applicant">応募者名</th>
+              <th data-ja="イベント" data-en="Event">イベント</th>
+              <th data-ja="応募日" data-en="Date">応募日</th>
+              <th data-ja="プラン" data-en="Plan">プラン</th>
+              <th data-ja="金額" data-en="Amount">金額</th>
+              <th data-ja="ステータス" data-en="Status">ステータス</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-ja="山本 太郎" data-en="Taro Yamamoto">山本 太郎</td>
+              <td data-ja="阿波おどりサマーフェス" data-en="Awa Odori Summer Fest">阿波おどりサマーフェス</td>
+              <td>3/25</td>
+              <td data-ja="プレミアムプラン" data-en="Premium Plan">プレミアムプラン</td>
+              <td>&yen;15,000</td>
+              <td><span class="status status-confirmed" data-ja="確定" data-en="Confirmed">確定</span></td>
+            </tr>
+            <tr>
+              <td data-ja="田中 花子" data-en="Hanako Tanaka">田中 花子</td>
+              <td data-ja="よさこいナイト" data-en="Yosakoi Night">よさこいナイト</td>
+              <td>3/24</td>
+              <td data-ja="スタンダード" data-en="Standard">スタンダード</td>
+              <td>&yen;8,000</td>
+              <td><span class="status status-pending" data-ja="仮予約" data-en="Pending">仮予約</span></td>
+            </tr>
+            <tr>
+              <td data-ja="佐藤 健一" data-en="Kenichi Sato">佐藤 健一</td>
+              <td data-ja="祇園祭 特別観覧" data-en="Gion Festival Viewing">祇園祭 特別観覧</td>
+              <td>3/23</td>
+              <td data-ja="VIPプラン" data-en="VIP Plan">VIPプラン</td>
+              <td>&yen;25,000</td>
+              <td><span class="status status-confirmed" data-ja="確定" data-en="Confirmed">確定</span></td>
+            </tr>
+            <tr>
+              <td data-ja="鈴木 美咲" data-en="Misaki Suzuki">鈴木 美咲</td>
+              <td data-ja="阿波おどりサマーフェス" data-en="Awa Odori Summer Fest">阿波おどりサマーフェス</td>
+              <td>3/23</td>
+              <td data-ja="スタンダード" data-en="Standard">スタンダード</td>
+              <td>&yen;8,000</td>
+              <td><span class="status status-confirmed" data-ja="確定" data-en="Confirmed">確定</span></td>
+            </tr>
+            <tr>
+              <td data-ja="高橋 翔太" data-en="Shota Takahashi">高橋 翔太</td>
+              <td data-ja="よさこいナイト" data-en="Yosakoi Night">よさこいナイト</td>
+              <td>3/22</td>
+              <td data-ja="プレミアムプラン" data-en="Premium Plan">プレミアムプラン</td>
+              <td>&yen;15,000</td>
+              <td><span class="status status-cancelled" data-ja="キャンセル" data-en="Cancelled">キャンセル</span></td>
+            </tr>
+            <tr>
+              <td data-ja="伊藤 愛" data-en="Ai Ito">伊藤 愛</td>
+              <td data-ja="阿波おどりサマーフェス" data-en="Awa Odori Summer Fest">阿波おどりサマーフェス</td>
+              <td>3/21</td>
+              <td data-ja="プレミアムプラン" data-en="Premium Plan">プレミアムプラン</td>
+              <td>&yen;15,000</td>
+              <td><span class="status status-pending" data-ja="仮予約" data-en="Pending">仮予約</span></td>
+            </tr>
+            <tr>
+              <td data-ja="渡辺 大輝" data-en="Daiki Watanabe">渡辺 大輝</td>
+              <td data-ja="祇園祭 特別観覧" data-en="Gion Festival Viewing">祇園祭 特別観覧</td>
+              <td>3/20</td>
+              <td data-ja="スタンダード" data-en="Standard">スタンダード</td>
+              <td>&yen;8,000</td>
+              <td><span class="status status-confirmed" data-ja="確定" data-en="Confirmed">確定</span></td>
+            </tr>
+            <tr>
+              <td data-ja="中村 さくら" data-en="Sakura Nakamura">中村 さくら</td>
+              <td data-ja="よさこいナイト" data-en="Yosakoi Night">よさこいナイト</td>
+              <td>3/19</td>
+              <td data-ja="VIPプラン" data-en="VIP Plan">VIPプラン</td>
+              <td>&yen;25,000</td>
+              <td><span class="status status-confirmed" data-ja="確定" data-en="Confirmed">確定</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Sponsor Slots -->
+      <div class="section-title">
+        <span class="icon">&#11088;</span>
+        <span data-ja="スポンサー枠管理" data-en="Sponsorship Management">スポンサー枠管理</span>
+      </div>
+      <div class="sponsor-grid">
+        <div class="sponsor-card gold">
+          <span class="sponsor-tier tier-gold" data-ja="ゴールド" data-en="Gold">ゴールド</span>
+          <h3 data-ja="ゴールドスポンサー" data-en="Gold Sponsor">ゴールドスポンサー</h3>
+          <div class="sponsor-price">&yen;500,000 <span data-ja="/月" data-en="/month">/月</span></div>
+          <ul class="sponsor-features">
+            <li data-ja="ロゴ掲載（メイン）" data-en="Logo Placement (Main)">ロゴ掲載（メイン）</li>
+            <li data-ja="ブース設置権" data-en="Booth Setup Rights">ブース設置権</li>
+            <li data-ja="MC紹介" data-en="MC Announcement">MC紹介</li>
+            <li data-ja="SNS投稿 5回/月" data-en="5 Social Posts/Month">SNS投稿 5回/月</li>
+          </ul>
+          <span class="sponsor-status-badge badge-active" data-ja="契約中" data-en="Active">&#10003; 契約中</span>
+        </div>
+        <div class="sponsor-card silver">
+          <span class="sponsor-tier tier-silver" data-ja="シルバー" data-en="Silver">シルバー</span>
+          <h3 data-ja="シルバースポンサー" data-en="Silver Sponsor">シルバースポンサー</h3>
+          <div class="sponsor-price">&yen;200,000 <span data-ja="/月" data-en="/month">/月</span></div>
+          <ul class="sponsor-features">
+            <li data-ja="ロゴ掲載（サブ）" data-en="Logo Placement (Sub)">ロゴ掲載（サブ）</li>
+            <li data-ja="チラシ配布" data-en="Flyer Distribution">チラシ配布</li>
+            <li data-ja="SNS投稿 2回/月" data-en="2 Social Posts/Month">SNS投稿 2回/月</li>
+          </ul>
+          <span class="sponsor-status-badge badge-active" data-ja="契約中" data-en="Active">&#10003; 契約中</span>
+        </div>
+        <div class="sponsor-card available">
+          <span class="sponsor-tier tier-available" data-ja="空き枠" data-en="Available">空き枠</span>
+          <h3 data-ja="ブロンズスポンサー" data-en="Bronze Sponsor">ブロンズスポンサー</h3>
+          <div class="sponsor-price">&yen;80,000 <span data-ja="/月" data-en="/month">/月</span></div>
+          <ul class="sponsor-features">
+            <li data-ja="ロゴ掲載（一覧）" data-en="Logo Placement (List)">ロゴ掲載（一覧）</li>
+            <li data-ja="チラシ配布" data-en="Flyer Distribution">チラシ配布</li>
+          </ul>
+          <button class="btn-apply" data-ja="申し込む" data-en="Apply">申し込む</button>
+        </div>
+      </div>
+
+      <!-- Revenue & Messages row -->
+      <div class="revenue-section">
+        <!-- Revenue -->
+        <div class="revenue-card">
+          <h3 data-ja="&#128179; 売上・支払いサマリー" data-en="&#128179; Revenue & Payments Summary">&#128179; 売上・支払いサマリー</h3>
+          <div class="revenue-stats">
+            <div class="rev-item">
+              <div class="rev-label" data-ja="今月の売上" data-en="This Month">今月の売上</div>
+              <div class="rev-value">&yen;1,234,000</div>
+            </div>
+            <div class="rev-item">
+              <div class="rev-label" data-ja="先月の売上" data-en="Last Month">先月の売上</div>
+              <div class="rev-value">&yen;987,000</div>
+            </div>
+            <div class="rev-item">
+              <div class="rev-label" data-ja="未回収" data-en="Outstanding">未回収</div>
+              <div class="rev-value warning">&yen;156,000</div>
+            </div>
+          </div>
+          <div class="chart">
+            <div class="chart-bar-group">
+              <div class="chart-value">&yen;756K</div>
+              <div class="chart-bar" style="height:54%;background:var(--gray-300);"></div>
+              <div class="chart-label" data-ja="1月" data-en="Jan">1月</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-value">&yen;987K</div>
+              <div class="chart-bar" style="height:71%;background:var(--gold);"></div>
+              <div class="chart-label" data-ja="2月" data-en="Feb">2月</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-value">&yen;1,234K</div>
+              <div class="chart-bar" style="height:89%;background:var(--red);"></div>
+              <div class="chart-label" data-ja="3月" data-en="Mar">3月</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="msg-card">
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:12px;" data-ja="&#128172; メッセージ・通知" data-en="&#128172; Messages & Notifications">&#128172; メッセージ・通知</h3>
+          <div class="msg-item">
+            <div class="msg-icon new-apps">&#128203;</div>
+            <div class="msg-text">
+              <div class="msg-title" data-ja="新規応募" data-en="New Applications">新規応募</div>
+              <div class="msg-desc" data-ja="未確認の応募があります" data-en="You have unconfirmed applications">未確認の応募があります</div>
+            </div>
+            <span class="msg-count">12件</span>
+          </div>
+          <div class="msg-item">
+            <div class="msg-icon team">&#128101;</div>
+            <div class="msg-text">
+              <div class="msg-title" data-ja="チームからの連絡" data-en="Team Messages">チームからの連絡</div>
+              <div class="msg-desc" data-ja="イベント準備に関する連絡" data-en="Messages about event preparation">イベント準備に関する連絡</div>
+            </div>
+            <span class="msg-count">3件</span>
+          </div>
+          <div class="msg-item">
+            <div class="msg-icon admin">&#128227;</div>
+            <div class="msg-text">
+              <div class="msg-title" data-ja="運営からのお知らせ" data-en="Admin Announcements">運営からのお知らせ</div>
+              <div class="msg-desc" data-ja="プラットフォーム更新のお知らせ" data-en="Platform update announcement">プラットフォーム更新のお知らせ</div>
+            </div>
+            <span class="msg-count low">1件</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('open');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>祭りコネクト — Matsuri Connect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;900&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --red: #C41E3A;
+      --red-dark: #9B1830;
+      --red-light: #FDF0F3;
+      --gold: #C9A84C;
+      --gold-light: #FBF7EC;
+      --navy: #0F0F1A;
+      --white: #FFFFFF;
+      --gray-50: #FAFAFA;
+      --gray-100: #F4F4F5;
+      --gray-200: #E4E4E7;
+      --gray-300: #D4D4D8;
+      --gray-400: #A1A1AA;
+      --gray-500: #71717A;
+      --gray-600: #52525B;
+      --gray-700: #3F3F46;
+      --gray-800: #27272A;
+      --gray-900: #18181B;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--white); color: var(--gray-800);
+      line-height: 1.7; overflow-x: hidden;
+      word-break: keep-all; overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; font-family: inherit; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3, h4 { text-wrap: balance; word-break: keep-all; }
+    p { text-wrap: pretty; }
+
+    /* ===== Nav ===== */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(15,15,26,0.92);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      height: 72px;
+    }
+    .nav-inner {
+      max-width: 1240px; margin: 0 auto; padding: 0 32px;
+      display: flex; align-items: center; justify-content: space-between; height: 100%;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 18px; font-weight: 800; color: white; letter-spacing: -0.02em;
+    }
+    .logo-mark {
+      width: 38px; height: 38px; background: var(--red);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 20px; font-weight: 900;
+    }
+    .nav-links { display: flex; gap: 2px; }
+    .nav-link {
+      padding: 8px 18px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.55);
+      transition: all 0.2s var(--ease); background: none;
+    }
+    .nav-link:hover { color: rgba(255,255,255,0.9); }
+    .nav-link.active { color: white; background: rgba(255,255,255,0.08); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .nav-lang {
+      padding: 7px 16px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.2s var(--ease); cursor: pointer; letter-spacing: 0.05em;
+    }
+    .nav-lang:hover { background: rgba(255,255,255,0.15); color: white; }
+    .mobile-menu-btn { display: none; background: none; color: white; font-size: 22px; padding: 6px; }
+
+    /* ===== Hero ===== */
+    .hero {
+      margin-top: 72px; height: calc(100vh - 72px); min-height: 600px;
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-bg { position: absolute; inset: 0; z-index: 0; }
+    .hero-bg img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-bg::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(15,15,26,0.55) 0%, rgba(15,15,26,0.2) 35%, rgba(15,15,26,0.3) 65%, rgba(15,15,26,0.85) 100%);
+    }
+    .hero-content {
+      position: relative; z-index: 1;
+      max-width: 780px; padding: 0 32px; text-align: center; color: white;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 20px; border-radius: 100px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+      font-size: 13px; font-weight: 600; color: var(--gold);
+      margin-bottom: 32px; backdrop-filter: blur(12px); letter-spacing: 0.04em;
+    }
+    .hero h1 {
+      font-size: 50px; font-weight: 900; line-height: 1.2;
+      margin-bottom: 24px; letter-spacing: -0.03em;
+      text-shadow: 0 2px 40px rgba(0,0,0,0.3);
+    }
+    .hero h1 .gold {
+      background: linear-gradient(135deg, var(--gold) 0%, #E8D48B 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-size: 17px; color: rgba(255,255,255,0.8);
+      max-width: 560px; margin: 0 auto 44px; line-height: 1.9;
+    }
+    .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-gold {
+      padding: 15px 40px; border-radius: var(--radius);
+      font-size: 15px; font-weight: 700; color: var(--navy);
+      background: linear-gradient(135deg, var(--gold) 0%, #E0C36A 100%);
+      transition: all 0.25s var(--ease);
+      box-shadow: 0 4px 24px rgba(201,168,76,0.35);
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(201,168,76,0.45); }
+    .btn-glass {
+      padding: 15px 40px; border-radius: var(--radius);
+      font-size: 15px; font-weight: 600; color: white;
+      background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.2);
+      transition: all 0.25s var(--ease); backdrop-filter: blur(12px);
+    }
+    .btn-glass:hover { background: rgba(255,255,255,0.15); }
+    .hero-scroll {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      z-index: 1; color: rgba(255,255,255,0.5);
+      font-size: 11px; letter-spacing: 0.15em; text-align: center;
+      animation: float 3s ease-in-out infinite;
+    }
+    .hero-scroll span { display: block; margin-top: 10px; font-size: 18px; }
+    @keyframes float {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+
+    /* ===== Common ===== */
+    .section { padding: 120px 32px; }
+    .section-head { text-align: center; margin-bottom: 64px; }
+    .section-tag {
+      display: inline-block; padding: 5px 16px; border-radius: 100px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.15em; margin-bottom: 16px;
+    }
+    .tag-red { color: var(--red); background: var(--red-light); }
+    .tag-gold { color: var(--gold); background: var(--gold-light); }
+    .section-title {
+      font-size: 34px; font-weight: 900; color: var(--gray-900);
+      margin-bottom: 16px; letter-spacing: -0.02em; line-height: 1.35;
+    }
+    .section-sub {
+      font-size: 15px; color: var(--gray-500); max-width: 520px;
+      margin: 0 auto; line-height: 1.9;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+
+    /* ===== Featured ===== */
+    .feat-row {
+      display: flex; gap: 20px; overflow-x: auto;
+      padding: 4px 0 20px; scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .feat-row::-webkit-scrollbar { display: none; }
+    .feat-card {
+      min-width: 340px; max-width: 340px;
+      border-radius: var(--radius-xl); overflow: hidden;
+      position: relative; scroll-snap-align: start;
+      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+      cursor: pointer; box-shadow: var(--shadow-lg); flex-shrink: 0;
+      display: block;
+    }
+    .feat-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-xl); }
+    .feat-card img { width: 100%; height: 480px; object-fit: cover; }
+    .feat-over {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 35%, rgba(0,0,0,0.88) 100%);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 32px;
+    }
+    .feat-badge {
+      position: absolute; top: 20px; left: 20px;
+      padding: 6px 14px; border-radius: 100px;
+      font-size: 11px; font-weight: 700; color: white;
+      background: var(--red); letter-spacing: 0.04em;
+    }
+    .feat-region {
+      font-size: 12px; color: var(--gold); font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .feat-name {
+      font-size: 22px; font-weight: 900; color: white;
+      margin-bottom: 10px; line-height: 1.35;
+    }
+    .feat-desc {
+      font-size: 13px; color: rgba(255,255,255,0.7); line-height: 1.7; margin-bottom: 14px;
+    }
+    .feat-meta {
+      display: flex; gap: 14px;
+      font-size: 12px; color: rgba(255,255,255,0.5); font-weight: 500;
+    }
+
+    /* ===== Performers ===== */
+    .performers-bg { background: var(--gray-50); }
+    .perf-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    }
+    .perf-card {
+      background: white; border-radius: var(--radius-lg);
+      overflow: hidden; box-shadow: var(--shadow);
+      transition: all 0.3s var(--ease);
+    }
+    .perf-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-xl); }
+    .perf-cover { height: 140px; position: relative; overflow: hidden; }
+    .perf-cover img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s var(--ease);
+    }
+    .perf-card:hover .perf-cover img { transform: scale(1.06); }
+    .perf-avatar {
+      width: 80px; height: 80px; border-radius: 50%;
+      border: 4px solid white; overflow: hidden;
+      position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      background: var(--gray-100);
+    }
+    .perf-avatar img {
+      width: 100%; height: 100%; object-fit: cover;
+      object-position: center top;
+    }
+    .perf-body { padding: 48px 20px 24px; text-align: center; }
+    .perf-name { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .perf-team { font-size: 12px; color: var(--gray-400); margin-bottom: 16px; }
+    .perf-nums {
+      display: flex; justify-content: center; gap: 20px;
+      margin-bottom: 16px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .perf-num { text-align: center; }
+    .perf-num strong { display: block; font-size: 16px; font-weight: 800; color: var(--gray-800); }
+    .perf-num small { font-size: 10px; color: var(--gray-400); letter-spacing: 0.04em; }
+    .perf-tags { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+    .perf-tag {
+      padding: 3px 10px; border-radius: 100px;
+      font-size: 11px; font-weight: 600;
+      background: var(--gold-light); color: var(--gold);
+    }
+    .perf-btns { display: flex; gap: 8px; }
+    .btn-follow {
+      flex: 1; padding: 10px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 700;
+      color: var(--red); background: var(--red-light);
+      border: 1.5px solid transparent; transition: all 0.2s var(--ease);
+    }
+    .btn-follow:hover { border-color: var(--red); }
+    .btn-follow.following { color: white; background: var(--red); border-color: var(--red); }
+    .btn-tip {
+      flex: 1; padding: 10px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 700;
+      color: var(--gold); background: var(--gold-light);
+      border: 1.5px solid transparent; transition: all 0.2s var(--ease);
+    }
+    .btn-tip:hover { border-color: var(--gold); }
+
+    /* ===== Events ===== */
+    .ev-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    .ev-card {
+      background: white; border-radius: var(--radius-lg); overflow: hidden;
+      box-shadow: var(--shadow); transition: all 0.3s var(--ease);
+    }
+    .ev-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-xl); }
+    .ev-img { height: 220px; position: relative; overflow: hidden; }
+    .ev-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s var(--ease);
+    }
+    .ev-card:hover .ev-img img { transform: scale(1.05); }
+    .ev-badge {
+      position: absolute; top: 14px; left: 14px;
+      padding: 5px 12px; border-radius: 8px;
+      font-size: 11px; font-weight: 700; color: white; backdrop-filter: blur(8px);
+    }
+    .badge-red { background: rgba(196,30,58,0.88); }
+    .badge-blue { background: rgba(37,99,235,0.88); }
+    .badge-green { background: rgba(5,150,105,0.88); }
+    .ev-price {
+      position: absolute; bottom: 14px; right: 14px;
+      padding: 6px 14px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 700; color: white;
+      background: rgba(0,0,0,0.55); backdrop-filter: blur(8px);
+    }
+    .ev-body { padding: 24px; }
+    .ev-date { font-size: 13px; color: var(--red); font-weight: 600; margin-bottom: 8px; }
+    .ev-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; line-height: 1.45; }
+    .ev-loc {
+      font-size: 13px; color: var(--gray-500);
+      display: flex; align-items: center; gap: 6px; margin-bottom: 20px;
+    }
+    .ev-book {
+      width: 100%; padding: 13px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 700; color: white;
+      background: var(--red); transition: all 0.2s var(--ease);
+    }
+    .ev-book:hover { background: var(--red-dark); }
+
+    /* ===== Join ===== */
+    .join-bg { background: var(--gray-50); }
+    .join-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .join-card {
+      background: white; border-radius: var(--radius-xl); overflow: hidden;
+      box-shadow: var(--shadow); transition: all 0.3s var(--ease);
+      display: flex; flex-direction: column;
+    }
+    .join-card:hover { box-shadow: var(--shadow-lg); }
+    .join-img { height: 240px; overflow: hidden; }
+    .join-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s var(--ease);
+    }
+    .join-card:hover .join-img img { transform: scale(1.04); }
+    .join-body { padding: 32px; flex: 1; display: flex; flex-direction: column; }
+    .join-label {
+      display: inline-block; padding: 4px 12px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      margin-bottom: 14px; width: fit-content;
+    }
+    .join-body h3 { font-size: 20px; font-weight: 800; margin-bottom: 12px; line-height: 1.4; }
+    .join-body p { font-size: 14px; color: var(--gray-500); line-height: 1.8; margin-bottom: 24px; flex: 1; }
+    .join-steps { display: flex; gap: 20px; margin-bottom: 24px; }
+    .join-step {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: var(--gray-600); font-weight: 500;
+    }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; color: white; flex-shrink: 0;
+    }
+    .btn-join {
+      width: 100%; padding: 14px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 700; transition: all 0.2s var(--ease);
+    }
+    .btn-join-red { color: white; background: var(--red); }
+    .btn-join-red:hover { background: var(--red-dark); }
+    .btn-join-gold { color: var(--navy); background: linear-gradient(135deg, var(--gold), #E0C36A); }
+    .btn-join-gold:hover { box-shadow: 0 4px 16px rgba(201,168,76,0.3); }
+
+    /* ===== Regions ===== */
+    .reg-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 220px;
+      gap: 16px;
+    }
+    .reg-card {
+      border-radius: var(--radius-lg); overflow: hidden;
+      position: relative; transition: all 0.3s var(--ease); cursor: pointer;
+      display: block;
+    }
+    .reg-card:hover { transform: translateY(-3px); }
+    .reg-card img {
+      width: 100%; height: 100%; object-fit: cover;
+      position: absolute; inset: 0;
+      transition: transform 0.6s var(--ease);
+    }
+    .reg-card:hover img { transform: scale(1.06); }
+    .reg-over {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.75) 100%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 24px;
+    }
+    .reg-name { font-size: 20px; font-weight: 900; color: white; }
+    .reg-sub { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+
+    /* ===== Culture ===== */
+    .culture-dark {
+      background: var(--navy); color: white; padding: 120px 32px;
+      position: relative; overflow: hidden;
+    }
+    .culture-inner {
+      max-width: 1240px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .culture-tag {
+      display: inline-block; padding: 5px 16px; border-radius: 100px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--gold); background: rgba(201,168,76,0.12); margin-bottom: 20px;
+    }
+    .culture-inner h2 {
+      font-size: 36px; font-weight: 900; line-height: 1.35;
+      margin-bottom: 28px; letter-spacing: -0.02em;
+    }
+    .culture-inner .culture-p {
+      font-size: 15px; color: rgba(255,255,255,0.65); line-height: 2; margin-bottom: 16px;
+    }
+    .culture-nums {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px;
+    }
+    .culture-num {
+      padding: 24px 16px; text-align: center;
+      background: rgba(255,255,255,0.04); border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .culture-num strong {
+      display: block; font-size: 28px; font-weight: 900; color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .culture-num span { font-size: 12px; color: rgba(255,255,255,0.4); }
+    .culture-mosaic { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .culture-mosaic .tall { grid-row: span 2; border-radius: var(--radius-lg); overflow: hidden; }
+    .culture-mosaic .sq { border-radius: var(--radius-lg); overflow: hidden; }
+    .culture-mosaic img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ===== CTA ===== */
+    .cta {
+      padding: 120px 32px; text-align: center;
+      background: linear-gradient(135deg, #8B1425 0%, var(--red) 50%, #D94F6B 100%);
+      color: white; position: relative; overflow: hidden;
+    }
+    .cta::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.06) 0%, transparent 60%);
+    }
+    .cta-inner { position: relative; max-width: 620px; margin: 0 auto; }
+    .cta-inner h2 { font-size: 36px; font-weight: 900; margin-bottom: 20px; line-height: 1.35; }
+    .cta-inner p {
+      font-size: 17px; color: rgba(255,255,255,0.85); margin-bottom: 40px; line-height: 1.9;
+    }
+    .btn-cta {
+      display: inline-block; padding: 17px 52px; border-radius: var(--radius);
+      font-size: 16px; font-weight: 700; color: var(--red);
+      background: white; transition: all 0.25s var(--ease);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+    }
+    .btn-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+
+    /* ===== Modal ===== */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 2000;
+      background: rgba(0,0,0,0.5); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+    }
+    .modal-bg.show { display: flex; }
+    .modal {
+      background: white; border-radius: var(--radius-xl);
+      padding: 40px; max-width: 420px; width: 90%;
+      box-shadow: var(--shadow-xl); position: relative;
+    }
+    .modal h3 { font-size: 20px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+    .modal .modal-sub { font-size: 14px; color: var(--gray-500); text-align: center; margin-bottom: 28px; }
+    .modal-close {
+      position: absolute; top: 16px; right: 20px;
+      background: none; font-size: 22px; color: var(--gray-400); padding: 4px;
+    }
+    .modal-close:hover { color: var(--gray-700); }
+    .tip-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px;
+    }
+    .tip-opt {
+      padding: 12px 8px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 700; text-align: center;
+      background: var(--gold-light); color: var(--gold);
+      border: 2px solid transparent; transition: all 0.2s var(--ease);
+    }
+    .tip-opt:hover, .tip-opt.sel { border-color: var(--gold); background: var(--gold); color: white; }
+    .modal-field { margin-bottom: 20px; }
+    .modal-label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
+    .modal-input {
+      width: 100%; padding: 10px 14px;
+      border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+      font-size: 14px; outline: none; transition: border-color 0.2s;
+      font-family: inherit; resize: vertical;
+    }
+    .modal-input:focus { border-color: var(--gold); }
+    .modal-send {
+      width: 100%; padding: 14px; border-radius: var(--radius-sm);
+      font-size: 15px; font-weight: 700; color: white;
+      background: var(--gold); transition: all 0.2s var(--ease);
+    }
+    .modal-send:hover { background: #B8922E; }
+
+    /* ===== Footer ===== */
+    .footer {
+      background: var(--navy); color: rgba(255,255,255,0.5); padding: 80px 32px 40px;
+    }
+    .footer-grid {
+      max-width: 1240px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px; margin-bottom: 48px;
+    }
+    .footer-brand h3 {
+      font-size: 20px; font-weight: 900; color: white;
+      margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+    }
+    .footer-brand p { font-size: 14px; line-height: 1.9; }
+    .footer h4 {
+      font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.3);
+      text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 20px;
+    }
+    .footer-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-list a {
+      font-size: 14px; transition: color 0.2s; color: rgba(255,255,255,0.5);
+    }
+    .footer-list a:hover { color: white; }
+    .footer-bottom {
+      max-width: 1240px; margin: 0 auto;
+      padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; flex-wrap: wrap; gap: 12px;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1024px) {
+      .perf-grid { grid-template-columns: repeat(2, 1fr); }
+      .ev-grid { grid-template-columns: repeat(2, 1fr); }
+      .reg-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 200px; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .mobile-menu-btn { display: block; }
+      .hero h1 { font-size: 32px; }
+      .hero-sub { font-size: 15px; }
+      .section { padding: 80px 20px; }
+      .section-title { font-size: 26px; }
+      .feat-card { min-width: 290px; max-width: 290px; }
+      .feat-card img { height: 400px; }
+      .perf-grid { grid-template-columns: 1fr; max-width: 360px; margin: 0 auto; }
+      .ev-grid { grid-template-columns: 1fr; }
+      .join-grid { grid-template-columns: 1fr; }
+      .reg-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 180px; }
+      .culture-inner { grid-template-columns: 1fr; gap: 40px; }
+      .culture-mosaic { display: none; }
+      .culture-dark { padding: 80px 20px; }
+      .culture-inner h2 { font-size: 26px; }
+      .cta { padding: 80px 20px; }
+      .cta-inner h2 { font-size: 26px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+      .btn-gold, .btn-glass { padding: 14px 28px; font-size: 14px; }
+      .join-steps { flex-wrap: wrap; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="nav-logo">
+      <div class="logo-mark">祭</div>
+      <span data-ja="祭りコネクト" data-en="Matsuri Connect">祭りコネクト</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="festivals.html" class="nav-link active" data-ja="祭りを探す" data-en="Festivals">祭りを探す</a>
+      <a href="performers.html" class="nav-link" data-ja="推しを見つける" data-en="Performers">推しを見つける</a>
+      <a href="#events" class="nav-link" data-ja="イベント" data-en="Events">イベント</a>
+      <a href="#join" class="nav-link" data-ja="参加する" data-en="Join">参加する</a>
+      <a href="#regions" class="nav-link" data-ja="エリア" data-en="Regions">エリア</a>
+    </div>
+    <div class="nav-actions">
+      <a href="login.html" class="nav-lang" style="background:var(--red);color:white;border-color:var(--red);" data-ja="ログイン" data-en="Login">ログイン</a>
+      <button class="nav-lang" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="mobile-menu-btn" onclick="toggleMobile()">&#9776;</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="top">
+  <div class="hero-bg">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/66/Awa-odori_in_Tokushima_City.jpg" alt="阿波おどり in Tokushima">
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag" data-ja="日本全国の祭りを、見て、踊って、体験する" data-en="Watch, Dance, and Experience Festivals Across Japan">日本全国の祭りを、見て、踊って、体験する</div>
+    <h1>
+      <span data-ja="日本の祭りを、" data-en="Discover the ">日本の祭りを、</span><br>
+      <span class="gold" data-ja="世界とつなぐ" data-en="Soul of Japan">世界とつなぐ</span>
+    </h1>
+    <p class="hero-sub" data-ja="阿波踊り、ねぶた、祇園祭、よさこい。何百年もの歴史が息づく祭りの熱気を、あなたの目で見て、肌で感じて、一緒に踊ろう。" data-en="Awa Odori, Nebuta, Gion, Yosakoi — feel the energy of centuries-old traditions. Watch, dance, and immerse yourself in Japan's living heritage.">阿波踊り、ねぶた、祇園祭、よさこい。何百年もの歴史が息づく祭りの熱気を、あなたの目で見て、肌で感じて、一緒に踊ろう。</p>
+    <div class="hero-btns">
+      <a href="festivals.html" class="btn-gold" data-ja="祭りを探す" data-en="Explore Festivals">祭りを探す</a>
+      <a href="#events" class="btn-glass" data-ja="体験プランを見る" data-en="View Experiences">体験プランを見る</a>
+    </div>
+  </div>
+  <div class="hero-scroll"><span data-ja="SCROLL" data-en="SCROLL">SCROLL</span><span>&#8595;</span></div>
+</section>
+
+<!-- Featured Festivals -->
+<section class="section" id="festivals">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag tag-red" data-ja="注目の祭り" data-en="FEATURED">注目の祭り</div>
+      <h2 class="section-title" data-ja="今、注目の祭り" data-en="Festivals in the Spotlight">今、注目の祭り</h2>
+      <p class="section-sub" data-ja="何百年もの歴史を持つ祭りから、地域に息づく伝統行事まで。日本各地の祭りを発見しよう。" data-en="From centuries-old celebrations to local traditions. Discover festivals across Japan.">何百年もの歴史を持つ祭りから、地域に息づく伝統行事まで。日本各地の祭りを発見しよう。</p>
+    </div>
+    <div class="feat-row">
+      <!-- Nebuta: actual nebuta festival from Wikimedia -->
+      <a href="festivals.html" class="feat-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Aomori_Nebuta_Festival_fireworks.jpg/1280px-Aomori_Nebuta_Festival_fireworks.jpg" alt="青森ねぶた祭の花火">
+        <div class="feat-over">
+          <span class="feat-badge" data-ja="夏祭り" data-en="SUMMER">夏祭り</span>
+          <div class="feat-region" data-ja="AOMORI / 青森" data-en="AOMORI">AOMORI / 青森</div>
+          <div class="feat-name" data-ja="青森ねぶた祭" data-en="Aomori Nebuta Festival">青森ねぶた祭</div>
+          <div class="feat-desc" data-ja="巨大な灯篭が夜の街を練り歩く、東北最大級の火祭り" data-en="Giant illuminated warrior floats parade through the night streets">巨大な灯篭が夜の街を練り歩く、東北最大級の火祭り</div>
+          <div class="feat-meta">
+            <span data-ja="8月2日〜7日" data-en="Aug 2 - 7">8月2日〜7日</span><span>|</span>
+            <span data-ja="来場者 280万人" data-en="2.8M visitors">来場者 280万人</span>
+          </div>
+        </div>
+      </a>
+      <!-- Awa Odori: actual dancers from Wikimedia -->
+      <a href="festivals.html" class="feat-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Women_wearing_Kasa_hats_dance_the_Awa_Odori_-_Aug_13%2C_2018_%281%29.jpg" alt="阿波おどりの女踊り">
+        <div class="feat-over">
+          <span class="feat-badge" data-ja="盆踊り" data-en="BON DANCE">盆踊り</span>
+          <div class="feat-region" data-ja="TOKUSHIMA / 徳島" data-en="TOKUSHIMA">TOKUSHIMA / 徳島</div>
+          <div class="feat-name" data-ja="阿波おどり" data-en="Awa Odori">阿波おどり</div>
+          <div class="feat-desc" data-ja="踊る阿呆に見る阿呆。400年続く日本最大の盆踊り" data-en="'You're a fool whether you dance or not!' 400 years of history">踊る阿呆に見る阿呆。400年続く日本最大の盆踊り</div>
+          <div class="feat-meta">
+            <span data-ja="8月12日〜15日" data-en="Aug 12 - 15">8月12日〜15日</span><span>|</span>
+            <span data-ja="来場者 123万人" data-en="1.23M visitors">来場者 123万人</span>
+          </div>
+        </div>
+      </a>
+      <!-- Gion: actual yamaboko float from Wikimedia -->
+      <a href="festivals.html" class="feat-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/5d/Gion_Matsuri_2017-5.jpg" alt="祇園祭の山鉾巡行">
+        <div class="feat-over">
+          <span class="feat-badge" data-ja="日本三大祭" data-en="TOP 3">日本三大祭</span>
+          <div class="feat-region" data-ja="KYOTO / 京都" data-en="KYOTO">KYOTO / 京都</div>
+          <div class="feat-name" data-ja="祇園祭" data-en="Gion Matsuri">祇園祭</div>
+          <div class="feat-desc" data-ja="1100年の歴史。山鉾巡行が魅せる日本の美の極致" data-en="1,100 years of history — the grand procession of towering floats">1100年の歴史。山鉾巡行が魅せる日本の美の極致</div>
+          <div class="feat-meta">
+            <span data-ja="7月1日〜31日" data-en="Jul 1 - 31">7月1日〜31日</span><span>|</span>
+            <span data-ja="京都市内各所" data-en="Throughout Kyoto">京都市内各所</span>
+          </div>
+        </div>
+      </a>
+      <!-- Yosakoi: actual dancers from Wikimedia -->
+      <a href="festivals.html" class="feat-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Yosakoi_Performers_at_Kochi_Yosakoi_Matsuri_2008_40.jpg" alt="よさこい祭りの踊り子">
+        <div class="feat-over">
+          <span class="feat-badge" data-ja="踊り祭り" data-en="DANCE">踊り祭り</span>
+          <div class="feat-region" data-ja="KOCHI / 高知" data-en="KOCHI">KOCHI / 高知</div>
+          <div class="feat-name" data-ja="よさこい祭り" data-en="Yosakoi Festival">よさこい祭り</div>
+          <div class="feat-desc" data-ja="鳴子を手に、色鮮やかな衣装で魅せるエネルギッシュな祭典" data-en="Vibrant costumes and naruko clappers in an energetic celebration">鳴子を手に、色鮮やかな衣装で魅せるエネルギッシュな祭典</div>
+          <div class="feat-meta">
+            <span data-ja="8月9日〜12日" data-en="Aug 9 - 12">8月9日〜12日</span><span>|</span>
+            <span data-ja="来場者 100万人" data-en="1M visitors">来場者 100万人</span>
+          </div>
+        </div>
+      </a>
+      <!-- Danjiri: actual danjiri cart from Wikimedia -->
+      <a href="festivals.html" class="feat-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/1/10/Kishiwada-Danjiri-Matsuri_Osaka_Japan.jpg" alt="岸和田だんじり祭">
+        <div class="feat-over">
+          <span class="feat-badge" data-ja="秋祭り" data-en="AUTUMN">秋祭り</span>
+          <div class="feat-region" data-ja="OSAKA / 大阪" data-en="OSAKA">OSAKA / 大阪</div>
+          <div class="feat-name" data-ja="岸和田だんじり祭" data-en="Kishiwada Danjiri Festival">岸和田だんじり祭</div>
+          <div class="feat-desc" data-ja="4トンの地車が街を猛スピードで疾走する迫力の秋祭り" data-en="Four-ton wooden floats racing through streets — pure adrenaline">4トンの地車が街を猛スピードで疾走する迫力の秋祭り</div>
+          <div class="feat-meta">
+            <span data-ja="9月14日〜15日" data-en="Sep 14 - 15">9月14日〜15日</span><span>|</span>
+            <span data-ja="来場者 50万人" data-en="500K visitors">来場者 50万人</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Performers -->
+<section class="section performers-bg" id="performers">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag tag-gold" data-ja="推しを見つける" data-en="FIND YOUR FAVORITE">推しを見つける</div>
+      <h2 class="section-title" data-ja="祭りの担い手たち" data-en="Festival Performers">祭りの担い手たち</h2>
+      <p class="section-sub" data-ja="祭りを支える担い手を発見し、フォローして応援しよう。投げ銭で気持ちを届けられます。" data-en="Discover performers who keep festivals alive. Follow and support them directly.">祭りを支える担い手を発見し、フォローして応援しよう。投げ銭で気持ちを届けられます。</p>
+    </div>
+    <div class="perf-grid">
+      <div class="perf-card">
+        <div class="perf-cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Women_wearing_Kasa_hats_dance_the_Awa_Odori_-_Aug_13%2C_2018_%281%29.jpg" alt="阿波踊り">
+          <div class="perf-avatar">
+            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop&crop=face" alt="山田 翔太">
+          </div>
+        </div>
+        <div class="perf-body">
+          <div class="perf-name" data-ja="山田 翔太" data-en="Shota Yamada">山田 翔太</div>
+          <div class="perf-team" data-ja="阪大連 / 阿波踊り" data-en="Handai-ren / Awa Odori">阪大連 / 阿波踊り</div>
+          <div class="perf-nums">
+            <div class="perf-num"><strong>2,847</strong><small data-ja="フォロワー" data-en="Followers">フォロワー</small></div>
+            <div class="perf-num"><strong>48</strong><small data-ja="出演" data-en="Shows">出演</small></div>
+            <div class="perf-num"><strong>4.9</strong><small data-ja="評価" data-en="Rating">評価</small></div>
+          </div>
+          <div class="perf-tags">
+            <span class="perf-tag" data-ja="男踊り" data-en="Male Dance">男踊り</span>
+            <span class="perf-tag" data-ja="10年選手" data-en="10yr Vet">10年選手</span>
+          </div>
+          <div class="perf-btns">
+            <button class="btn-follow following">フォロー中</button>
+            <button class="btn-tip" onclick="openTip('山田 翔太','Shota Yamada')">投げ銭</button>
+          </div>
+        </div>
+      </div>
+      <div class="perf-card">
+        <div class="perf-cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Yosakoi_Performers_at_Kochi_Yosakoi_Matsuri_2008_40.jpg" alt="よさこい">
+          <div class="perf-avatar">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&crop=face" alt="佐藤 美咲">
+          </div>
+        </div>
+        <div class="perf-body">
+          <div class="perf-name" data-ja="佐藤 美咲" data-en="Misaki Sato">佐藤 美咲</div>
+          <div class="perf-team" data-ja="阪大連 / 阿波踊り" data-en="Handai-ren / Awa Odori">阪大連 / 阿波踊り</div>
+          <div class="perf-nums">
+            <div class="perf-num"><strong>2,103</strong><small data-ja="フォロワー" data-en="Followers">フォロワー</small></div>
+            <div class="perf-num"><strong>42</strong><small data-ja="出演" data-en="Shows">出演</small></div>
+            <div class="perf-num"><strong>4.8</strong><small data-ja="評価" data-en="Rating">評価</small></div>
+          </div>
+          <div class="perf-tags">
+            <span class="perf-tag" data-ja="女踊り" data-en="Female Dance">女踊り</span>
+            <span class="perf-tag" data-ja="8年選手" data-en="8yr Vet">8年選手</span>
+          </div>
+          <div class="perf-btns">
+            <button class="btn-follow">フォローする</button>
+            <button class="btn-tip" onclick="openTip('佐藤 美咲','Misaki Sato')">投げ銭</button>
+          </div>
+        </div>
+      </div>
+      <div class="perf-card">
+        <div class="perf-cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/1/10/Kishiwada-Danjiri-Matsuri_Osaka_Japan.jpg" alt="だんじり">
+          <div class="perf-avatar">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face" alt="田中 大輝">
+          </div>
+        </div>
+        <div class="perf-body">
+          <div class="perf-name" data-ja="田中 大輝" data-en="Daiki Tanaka">田中 大輝</div>
+          <div class="perf-team" data-ja="響 -HIBIKI- / 和太鼓" data-en="HIBIKI / Taiko">響 -HIBIKI- / 和太鼓</div>
+          <div class="perf-nums">
+            <div class="perf-num"><strong>1,756</strong><small data-ja="フォロワー" data-en="Followers">フォロワー</small></div>
+            <div class="perf-num"><strong>55</strong><small data-ja="出演" data-en="Shows">出演</small></div>
+            <div class="perf-num"><strong>4.9</strong><small data-ja="評価" data-en="Rating">評価</small></div>
+          </div>
+          <div class="perf-tags">
+            <span class="perf-tag" data-ja="大太鼓" data-en="Odaiko">大太鼓</span>
+            <span class="perf-tag" data-ja="12年選手" data-en="12yr Vet">12年選手</span>
+          </div>
+          <div class="perf-btns">
+            <button class="btn-follow">フォローする</button>
+            <button class="btn-tip" onclick="openTip('田中 大輝','Daiki Tanaka')">投げ銭</button>
+          </div>
+        </div>
+      </div>
+      <div class="perf-card">
+        <div class="perf-cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Yosakoi_Festival.jpg" alt="よさこい">
+          <div class="perf-avatar">
+            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face" alt="鈴木 はるか">
+          </div>
+        </div>
+        <div class="perf-body">
+          <div class="perf-name" data-ja="鈴木 はるか" data-en="Haruka Suzuki">鈴木 はるか</div>
+          <div class="perf-team" data-ja="花鳥風月 / よさこい" data-en="Kachoufugetsu / Yosakoi">花鳥風月 / よさこい</div>
+          <div class="perf-nums">
+            <div class="perf-num"><strong>1,432</strong><small data-ja="フォロワー" data-en="Followers">フォロワー</small></div>
+            <div class="perf-num"><strong>31</strong><small data-ja="出演" data-en="Shows">出演</small></div>
+            <div class="perf-num"><strong>4.7</strong><small data-ja="評価" data-en="Rating">評価</small></div>
+          </div>
+          <div class="perf-tags">
+            <span class="perf-tag" data-ja="よさこい" data-en="Yosakoi">よさこい</span>
+            <span class="perf-tag" data-ja="新人賞" data-en="Rookie Award">新人賞</span>
+          </div>
+          <div class="perf-btns">
+            <button class="btn-follow">フォローする</button>
+            <button class="btn-tip" onclick="openTip('鈴木 はるか','Haruka Suzuki')">投げ銭</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Events -->
+<section class="section" id="events">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag tag-red" data-ja="近日開催" data-en="UPCOMING">近日開催</div>
+      <h2 class="section-title" data-ja="体験できるイベント" data-en="Upcoming Experiences">体験できるイベント</h2>
+      <p class="section-sub" data-ja="実際に参加できる祭り体験。チケットを予約して、祭りの世界に飛び込もう。" data-en="Festival experiences you can join. Book tickets and dive into the world of matsuri.">実際に参加できる祭り体験。チケットを予約して、祭りの世界に飛び込もう。</p>
+    </div>
+    <div class="ev-grid">
+      <div class="ev-card">
+        <div class="ev-img">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/b/bc/Awa_Odori_Tokushima_Aug2009.jpg" alt="阿波踊り体験">
+          <span class="ev-badge badge-red" data-ja="体験" data-en="Experience">体験</span>
+          <span class="ev-price">&yen;5,000</span>
+        </div>
+        <div class="ev-body">
+          <div class="ev-date" data-ja="2026年4月12日（日）14:00 - 17:00" data-en="Apr 12, 2026 (Sun) 14:00 - 17:00">2026年4月12日（日）14:00 - 17:00</div>
+          <div class="ev-title" data-ja="阿波踊り体験ワークショップ" data-en="Awa Odori Dance Workshop">阿波踊り体験ワークショップ</div>
+          <div class="ev-loc"><span>&#x1F4CD;</span><span data-ja="大阪市中央公会堂" data-en="Osaka Central Hall">大阪市中央公会堂</span></div>
+          <button class="ev-book" data-ja="チケットを予約する" data-en="Book Tickets">チケットを予約する</button>
+        </div>
+      </div>
+      <div class="ev-card">
+        <div class="ev-img">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/5/5d/Gion_Matsuri_2017-5.jpg" alt="祇園祭鑑賞ツアー">
+          <span class="ev-badge badge-blue" data-ja="祭り" data-en="Festival">祭り</span>
+          <span class="ev-price">&yen;8,000</span>
+        </div>
+        <div class="ev-body">
+          <div class="ev-date" data-ja="2026年7月17日（金）16:00 - 20:00" data-en="Jul 17, 2026 (Fri) 16:00 - 20:00">2026年7月17日（金）16:00 - 20:00</div>
+          <div class="ev-title" data-ja="祇園祭 山鉾巡行 プレミアム鑑賞ツアー" data-en="Gion Matsuri Float Procession Premium Tour">祇園祭 山鉾巡行 プレミアム鑑賞ツアー</div>
+          <div class="ev-loc"><span>&#x1F4CD;</span><span data-ja="京都市・四条通周辺" data-en="Shijo-dori area, Kyoto">京都市・四条通周辺</span></div>
+          <button class="ev-book" data-ja="チケットを予約する" data-en="Book Tickets">チケットを予約する</button>
+        </div>
+      </div>
+      <div class="ev-card">
+        <div class="ev-img">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Yosakoi_Performers_at_Kochi_Yosakoi_Matsuri_2008_40.jpg" alt="よさこい体験">
+          <span class="ev-badge badge-green" data-ja="ワークショップ" data-en="Workshop">ワークショップ</span>
+          <span class="ev-price">&yen;6,500</span>
+        </div>
+        <div class="ev-body">
+          <div class="ev-date" data-ja="2026年5月3日（日）11:00 - 16:00" data-en="May 3, 2026 (Sun) 11:00 - 16:00">2026年5月3日（日）11:00 - 16:00</div>
+          <div class="ev-title" data-ja="よさこい体験 鳴子を手に踊り出そう" data-en="Yosakoi Workshop — Dance with Naruko">よさこい体験 鳴子を手に踊り出そう</div>
+          <div class="ev-loc"><span>&#x1F4CD;</span><span data-ja="難波パークス・大阪" data-en="Namba Parks, Osaka">難波パークス・大阪</span></div>
+          <button class="ev-book" data-ja="チケットを予約する" data-en="Book Tickets">チケットを予約する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Join -->
+<section class="section join-bg" id="join">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag tag-gold" data-ja="参加する" data-en="GET INVOLVED">参加する</div>
+      <h2 class="section-title" data-ja="祭りの世界に飛び込もう" data-en="Dive into the Festival World">祭りの世界に飛び込もう</h2>
+      <p class="section-sub" data-ja="観るだけじゃない。あなたも祭りの一員になれます。" data-en="Don't just watch — become part of the festival.">観るだけじゃない。あなたも祭りの一員になれます。</p>
+    </div>
+    <div class="join-grid">
+      <div class="join-card">
+        <div class="join-img">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/6/66/Awa-odori_in_Tokushima_City.jpg" alt="祭りの観客">
+        </div>
+        <div class="join-body">
+          <div class="join-label" style="color:var(--red);background:var(--red-light);" data-ja="ファンとして参加" data-en="JOIN AS A FAN">ファンとして参加</div>
+          <h3 data-ja="チームに所属して、祭りをもっと近くで" data-en="Join a team and experience festivals up close">チームに所属して、祭りをもっと近くで</h3>
+          <p data-ja="お気に入りのチームのサポーターになれます。練習の見学、本番の優先観覧席、限定グッズなど、ファンだけの特典が満載です。推しの担い手をもっと近くで応援しよう。" data-en="Become an official supporter. Watch practices, get reserved seats, exclusive merch, and more fan-only perks. Support your favorite performers up close.">お気に入りのチームのサポーターになれます。練習の見学、本番の優先観覧席、限定グッズなど、ファンだけの特典が満載です。推しの担い手をもっと近くで応援しよう。</p>
+          <div class="join-steps">
+            <div class="join-step"><div class="step-num" style="background:var(--red);">1</div><span data-ja="チームを選ぶ" data-en="Choose">チームを選ぶ</span></div>
+            <div class="join-step"><div class="step-num" style="background:var(--red);">2</div><span data-ja="サポーター登録" data-en="Register">サポーター登録</span></div>
+            <div class="join-step"><div class="step-num" style="background:var(--red);">3</div><span data-ja="特典を楽しむ" data-en="Enjoy">特典を楽しむ</span></div>
+          </div>
+          <a href="supporter.html" class="btn-join btn-join-red" style="display:block;text-align:center;" data-ja="サポーターになる" data-en="Become a Supporter">サポーターになる</a>
+        </div>
+      </div>
+      <div class="join-card">
+        <div class="join-img">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/b/bc/Awa_Odori_Tokushima_Aug2009.jpg" alt="踊り手">
+        </div>
+        <div class="join-body">
+          <div class="join-label" style="color:var(--gold);background:var(--gold-light);" data-ja="踊り手として参加" data-en="JOIN AS A PERFORMER">踊り手として参加</div>
+          <h3 data-ja="担い手デビューしよう。初心者も大歓迎" data-en="Start your performer journey. Beginners welcome">担い手デビューしよう。初心者も大歓迎</h3>
+          <p data-ja="「祭りに出てみたいけど、どうすればいいかわからない」を解決します。あなたに合ったチームを見つけて、見学から気軽にスタートできます。経験ゼロからプロの担い手へ。" data-en="We help you find the right team. From your first practice to performing on stage — no experience needed. Start from zero, grow into a pro.">「祭りに出てみたいけど、どうすればいいかわからない」を解決します。あなたに合ったチームを見つけて、見学から気軽にスタートできます。経験ゼロからプロの担い手へ。</p>
+          <div class="join-steps">
+            <div class="join-step"><div class="step-num" style="background:var(--gold);">1</div><span data-ja="チームを探す" data-en="Find">チームを探す</span></div>
+            <div class="join-step"><div class="step-num" style="background:var(--gold);">2</div><span data-ja="見学に行く" data-en="Visit">見学に行く</span></div>
+            <div class="join-step"><div class="step-num" style="background:var(--gold);">3</div><span data-ja="デビュー" data-en="Debut!">デビュー</span></div>
+          </div>
+          <a href="teams.html" class="btn-join btn-join-gold" style="display:block;text-align:center;" data-ja="チームを探す" data-en="Find a Team">チームを探す</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Regions - ALL EQUAL SIZE -->
+<section class="section" id="regions">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag tag-red" data-ja="エリアから探す" data-en="BY REGION">エリアから探す</div>
+      <h2 class="section-title" data-ja="日本各地の祭りを探す" data-en="Explore Festivals by Region">日本各地の祭りを探す</h2>
+      <p class="section-sub" data-ja="それぞれの土地に、それぞれの祭りがある。" data-en="Every region has its own unique festival traditions.">それぞれの土地に、それぞれの祭りがある。</p>
+    </div>
+    <div class="reg-grid">
+      <!-- Tokyo: Tokyo Tower -->
+      <a href="festivals.html" class="reg-card">
+        <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80" alt="東京タワーと東京の夜景">
+        <div class="reg-over">
+          <div class="reg-name" data-ja="東京" data-en="Tokyo">東京</div>
+          <div class="reg-sub" data-ja="三社祭 / 神田祭" data-en="Sanja / Kanda Matsuri">三社祭 / 神田祭</div>
+        </div>
+      </a>
+      <!-- Kyoto: Fushimi Inari -->
+      <a href="festivals.html" class="reg-card">
+        <img src="https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&q=80" alt="伏見稲荷 京都">
+        <div class="reg-over">
+          <div class="reg-name" data-ja="京都" data-en="Kyoto">京都</div>
+          <div class="reg-sub" data-ja="祇園祭 / 葵祭 / 時代祭" data-en="Gion / Aoi / Jidai">祇園祭 / 葵祭 / 時代祭</div>
+        </div>
+      </a>
+      <!-- Osaka: Dotonbori at night -->
+      <a href="festivals.html" class="reg-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Dotonbori_at_night.JPG/1280px-Dotonbori_at_night.JPG" alt="道頓堀の夜景 大阪">
+        <div class="reg-over">
+          <div class="reg-name" data-ja="大阪" data-en="Osaka">大阪</div>
+          <div class="reg-sub" data-ja="天神祭 / だんじり祭" data-en="Tenjin / Danjiri">天神祭 / だんじり祭</div>
+        </div>
+      </a>
+      <!-- Tokushima: Naruto Whirlpools -->
+      <a href="festivals.html" class="reg-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/The_whirling_current_in_Naruto.JPG/1280px-The_whirling_current_in_Naruto.JPG" alt="鳴門の渦潮 徳島">
+        <div class="reg-over">
+          <div class="reg-name" data-ja="徳島" data-en="Tokushima">徳島</div>
+          <div class="reg-sub" data-ja="阿波おどり" data-en="Awa Odori">阿波おどり</div>
+        </div>
+      </a>
+      <!-- Aomori: Nebuta Festival -->
+      <a href="festivals.html" class="reg-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Aomori_Nebuta_Festival_fireworks.jpg/1280px-Aomori_Nebuta_Festival_fireworks.jpg" alt="青森ねぶた祭の花火">
+        <div class="reg-over">
+          <div class="reg-name" data-ja="青森" data-en="Aomori">青森</div>
+          <div class="reg-sub" data-ja="ねぶた祭" data-en="Nebuta Festival">ねぶた祭</div>
+        </div>
+      </a>
+      <!-- Okinawa: Emerald Beach -->
+      <a href="festivals.html" class="reg-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Okinawa_Emerald_Beach.JPG/1280px-Okinawa_Emerald_Beach.JPG" alt="沖縄エメラルドビーチ">
+        <div class="reg-over">
+          <div class="reg-name" data-ja="沖縄" data-en="Okinawa">沖縄</div>
+          <div class="reg-sub" data-ja="エイサー / 那覇大綱挽" data-en="Eisa / Naha Tug-of-War">エイサー / 那覇大綱挽</div>
+        </div>
+      </a>
+      <!-- Kochi: Shimanto River -->
+      <a href="festivals.html" class="reg-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Shimanto_River_And_Iwama_Bridge_1.jpg/1280px-Shimanto_River_And_Iwama_Bridge_1.jpg" alt="四万十川と沈下橋 高知">
+        <div class="reg-over">
+          <div class="reg-name" data-ja="高知" data-en="Kochi">高知</div>
+          <div class="reg-sub" data-ja="よさこい祭り" data-en="Yosakoi Festival">よさこい祭り</div>
+        </div>
+      </a>
+      <!-- Hokkaido: Farm Tomita lavender fields -->
+      <a href="festivals.html" class="reg-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Farm-Tomita.Irodori-no-Hatake01.JPG/1280px-Farm-Tomita.Irodori-no-Hatake01.JPG" alt="ファーム富田のラベンダー畑 北海道">
+        <div class="reg-over">
+          <div class="reg-name" data-ja="北海道" data-en="Hokkaido">北海道</div>
+          <div class="reg-sub" data-ja="YOSAKOIソーラン祭り" data-en="YOSAKOI Soran Festival">YOSAKOIソーラン祭り</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Culture -->
+<section class="culture-dark" id="culture">
+  <div class="culture-inner">
+    <div>
+      <div class="culture-tag" data-ja="私たちのビジョン" data-en="OUR VISION">私たちのビジョン</div>
+      <h2 data-ja="祭りに関わるすべての人が、報われる世界を作る" data-en="A World Where Everyone in Festivals Thrives">祭りに関わるすべての人が、報われる世界を作る</h2>
+      <p class="culture-p" data-ja="日本には30万以上の祭りがあります。それぞれが何百年もの歴史、地域の信仰、人々の絆を映し出す生きた文化遺産です。しかし、その文化を支える担い手たちは、情熱だけで活動を続け、経済的には報われていないのが現状です。" data-en="Japan has over 300,000 festivals — each a living heritage reflecting centuries of history, faith, and community. Yet the performers who sustain this culture often run on passion alone, with little financial reward.">日本には30万以上の祭りがあります。それぞれが何百年もの歴史、地域の信仰、人々の絆を映し出す生きた文化遺産です。しかし、その文化を支える担い手たちは、情熱だけで活動を続け、経済的には報われていないのが現状です。</p>
+      <p class="culture-p" data-ja="祭りコネクトは、この構造を変えるために生まれました。踊っているだけで、イベントを運営しているだけで、ちゃんとお金が稼げる。担い手がプロとして生きていける経済インフラを、祭り文化の中に作ります。ファンの応援が担い手の収入になり、企業の支援が祭りの発展につながる。そんな循環を、テクノロジーの力で実現します。" data-en="Matsuri Connect was born to change this. We're building the economic infrastructure where performers earn a living doing what they love — dancing, drumming, organizing. Fan support becomes income. Corporate partnerships fuel growth. Technology powers a sustainable ecosystem for Japan's most precious cultural tradition.">祭りコネクトは、この構造を変えるために生まれました。踊っているだけで、イベントを運営しているだけで、ちゃんとお金が稼げる。担い手がプロとして生きていける経済インフラを、祭り文化の中に作ります。ファンの応援が担い手の収入になり、企業の支援が祭りの発展につながる。そんな循環を、テクノロジーの力で実現します。</p>
+      <p class="culture-p" data-ja="日本の祭り文化を、次の100年へ。そして、世界へ。" data-en="Japan's festival culture — for the next 100 years, and for the world.">日本の祭り文化を、次の100年へ。そして、世界へ。</p>
+      <div class="culture-nums">
+        <div class="culture-num"><strong>300K+</strong><span data-ja="日本の祭り" data-en="Festivals">日本の祭り</span></div>
+        <div class="culture-num"><strong>47</strong><span data-ja="全都道府県" data-en="Prefectures">全都道府県</span></div>
+        <div class="culture-num"><strong>1000+</strong><span data-ja="年の歴史" data-en="Years">年の歴史</span></div>
+      </div>
+    </div>
+    <div class="culture-mosaic">
+      <div class="tall">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Women_wearing_Kasa_hats_dance_the_Awa_Odori_-_Aug_13%2C_2018_%281%29.jpg" alt="阿波おどり">
+      </div>
+      <div class="sq">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/2/2b/Yamaboko_Gion.jpg" alt="祇園祭 山鉾">
+      </div>
+      <div class="sq">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Aomori_Nebuta_Festival_fireworks.jpg/640px-Aomori_Nebuta_Festival_fireworks.jpg" alt="ねぶた">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="cta-inner">
+    <h2 data-ja="あなたの祭り体験が、ここから始まる" data-en="Your Festival Journey Starts Here">あなたの祭り体験が、ここから始まる</h2>
+    <p data-ja="見る、踊る、応援する、参加する。あなたに合った祭りとの出会いを見つけよう。" data-en="Watch, dance, cheer, participate. Find the festival that's right for you.">見る、踊る、応援する、参加する。あなたに合った祭りとの出会いを見つけよう。</p>
+    <a href="#events" class="btn-cta" data-ja="イベントを探す" data-en="Explore Events">イベントを探す</a>
+    <a href="register-performer.html" class="btn-cta" style="background:transparent;border:2px solid white;color:white;margin-left:16px;" data-ja="担い手として登録する" data-en="Register as Performer">担い手として登録する</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>
+        <span style="display:inline-flex;width:32px;height:32px;background:var(--red);border-radius:8px;align-items:center;justify-content:center;font-size:16px;color:white;">祭</span>
+        <span data-ja="祭りコネクト" data-en="Matsuri Connect">祭りコネクト</span>
+      </h3>
+      <p data-ja="日本の祭り文化を、次の世代へ、そして世界へ。踊っているだけで稼げる世界を目指して。" data-en="Bridging Japan's festival culture to the next generation and the world.">日本の祭り文化を、次の世代へ、そして世界へ。踊っているだけで稼げる世界を目指して。</p>
+    </div>
+    <div>
+      <h4 data-ja="祭りを探す" data-en="DISCOVER">祭りを探す</h4>
+      <ul class="footer-list">
+        <li><a href="festivals.html" data-ja="注目の祭り" data-en="Featured Festivals">注目の祭り</a></li>
+        <li><a href="#events" data-ja="イベント" data-en="Events">イベント</a></li>
+        <li><a href="festivals.html" data-ja="エリアから探す" data-en="By Region">エリアから探す</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-ja="参加する" data-en="PARTICIPATE">参加する</h4>
+      <ul class="footer-list">
+        <li><a href="supporter.html" data-ja="サポーターになる" data-en="Become a Supporter">サポーターになる</a></li>
+        <li><a href="teams.html" data-ja="チームに参加する" data-en="Join a Team">チームに参加する</a></li>
+        <li><a href="performers.html" data-ja="担い手を応援する" data-en="Support Performers">担い手を応援する</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-ja="情報" data-en="INFO">情報</h4>
+      <ul class="footer-list">
+        <li><a href="#culture" data-ja="私たちのビジョン" data-en="Our Vision">私たちのビジョン</a></li>
+        <li><a href="#culture" data-ja="祭り文化について" data-en="About Festival Culture">祭り文化について</a></li>
+        <li><a href="#top" data-ja="お問い合わせ" data-en="Contact">お問い合わせ</a></li>
+        <li><a href="login.html" data-ja="ログイン" data-en="Login">ログイン</a></li>
+        <li><a href="register-performer.html" data-ja="担い手として登録" data-en="Register as Performer">担い手として登録</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 <span data-ja="祭り文化機構 / 合同会社もちもつ" data-en="Matsuri Culture Org / Mochimotsu LLC">祭り文化機構 / 合同会社もちもつ</span></span>
+    <span style="color: rgba(255,255,255,0.3);">
+      <span data-ja="プライバシーポリシー" data-en="Privacy">プライバシーポリシー</span> &middot;
+      <span data-ja="利用規約" data-en="Terms">利用規約</span>
+    </span>
+  </div>
+</footer>
+
+<!-- Tip Modal -->
+<div class="modal-bg" id="tipModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeTip()">&times;</button>
+    <h3 id="tipName"></h3>
+    <p class="modal-sub" data-ja="あなたの応援が、担い手の力になります" data-en="Your support empowers performers">あなたの応援が、担い手の力になります</p>
+    <div class="tip-grid">
+      <button class="tip-opt" onclick="pickTip(this)">&yen;100</button>
+      <button class="tip-opt" onclick="pickTip(this)">&yen;500</button>
+      <button class="tip-opt sel" onclick="pickTip(this)">&yen;1,000</button>
+      <button class="tip-opt" onclick="pickTip(this)">&yen;5,000</button>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label" data-ja="応援メッセージ（任意）" data-en="Message (optional)">応援メッセージ（任意）</label>
+      <textarea class="modal-input" rows="2" placeholder=""></textarea>
+    </div>
+    <button class="modal-send" data-ja="応援を送る" data-en="Send Support">応援を送る</button>
+  </div>
+</div>
+
+<script>
+let lang = 'ja';
+function toggleLang() {
+  lang = lang === 'ja' ? 'en' : 'ja';
+  document.getElementById('langBtn').textContent = lang === 'ja' ? 'EN' : 'JP';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-ja][data-en]').forEach(el => {
+    el.innerHTML = el.getAttribute('data-' + lang);
+  });
+  document.querySelectorAll('.btn-follow').forEach(btn => {
+    const on = btn.classList.contains('following');
+    btn.textContent = on
+      ? (lang === 'ja' ? 'フォロー中' : 'Following')
+      : (lang === 'ja' ? 'フォローする' : 'Follow');
+  });
+  document.querySelectorAll('.btn-tip').forEach(btn => {
+    btn.textContent = lang === 'ja' ? '投げ銭' : 'Tip';
+  });
+}
+
+document.querySelectorAll('.btn-follow').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('following');
+    const on = btn.classList.contains('following');
+    btn.textContent = on
+      ? (lang === 'ja' ? 'フォロー中' : 'Following')
+      : (lang === 'ja' ? 'フォローする' : 'Follow');
+  });
+});
+
+function openTip(ja, en) {
+  const name = lang === 'ja' ? ja : en;
+  document.getElementById('tipName').textContent =
+    lang === 'ja' ? name + ' に投げ銭' : 'Tip ' + name;
+  document.getElementById('tipModal').classList.add('show');
+}
+function closeTip() { document.getElementById('tipModal').classList.remove('show'); }
+function pickTip(el) {
+  el.parentElement.querySelectorAll('.tip-opt').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+document.getElementById('tipModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeTip();
+});
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) {
+      const y = t.getBoundingClientRect().top + window.scrollY - 72;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  });
+});
+
+const secs = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  secs.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) cur = s.id;
+  });
+  navLinks.forEach(l => {
+    l.classList.toggle('active', l.getAttribute('href') === '#' + cur);
+  });
+}, { passive: true });
+
+let mobileOpen = false;
+function toggleMobile() {
+  const el = document.getElementById('navLinks');
+  mobileOpen = !mobileOpen;
+  el.style.cssText = mobileOpen
+    ? 'display:flex;position:absolute;top:72px;left:0;right:0;background:rgba(15,15,26,0.98);flex-direction:column;padding:16px 24px;gap:4px;'
+    : '';
+}
+</script>
+</body>
+</html>

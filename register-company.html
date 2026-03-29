@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企業登録 — 祭りコネクト</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;900&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--red:#C41E3A;--gold:#C9A84C;--gold-light:#FBF7EC;--navy:#0F0F1A;--white:#FFF;--gray-50:#FAFAFA;--gray-100:#F4F4F5;--gray-200:#E4E4E7;--gray-300:#D4D4D8;--gray-400:#A1A1AA;--gray-500:#71717A;--gray-600:#52525B;--gray-700:#3F3F46;--gray-800:#27272A;--gray-900:#18181B;--radius:12px;--radius-sm:8px;--shadow:0 1px 3px rgba(0,0,0,0.08)}
+body{font-family:'Noto Sans JP','Inter',-apple-system,sans-serif;background:var(--gray-50);min-height:100vh;color:var(--gray-800);line-height:1.7}
+a{text-decoration:none;color:inherit}
+
+.header{background:var(--navy);padding:16px 32px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;color:white;font-size:18px;font-weight:800}
+.logo-mark{width:36px;height:36px;background:var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900}
+.header-actions{display:flex;gap:10px;align-items:center}
+.header-lang{padding:6px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:700;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.15);cursor:pointer;font-family:inherit}
+.header-link{color:rgba(255,255,255,0.6);font-size:14px;font-weight:500;padding:7px 16px;border-radius:var(--radius-sm);border:1.5px solid rgba(255,255,255,0.3)}
+.header-link:hover{color:white;border-color:white}
+
+.container{max-width:720px;margin:0 auto;padding:48px 24px}
+.page-title{font-size:28px;font-weight:900;text-align:center;margin-bottom:8px}
+.page-sub{font-size:15px;color:var(--gray-500);text-align:center;margin-bottom:40px}
+
+/* Steps */
+.steps{display:flex;justify-content:center;gap:8px;margin-bottom:40px}
+.step{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--gray-400)}
+.step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:white;flex-shrink:0}
+.step:nth-child(1) .step-num{background:var(--navy)}
+.step:nth-child(2) .step-num{background:var(--gold)}
+.step:nth-child(3) .step-num{background:var(--red)}
+.step-arrow{color:var(--gray-300);font-size:18px}
+
+/* Cards */
+.form-card{background:white;border-radius:16px;padding:32px;box-shadow:var(--shadow);margin-bottom:24px;border-left:4px solid var(--gray-200)}
+.form-card:nth-of-type(1){border-left-color:var(--navy)}
+.form-card:nth-of-type(2){border-left-color:var(--gold)}
+.form-card:nth-of-type(3){border-left-color:var(--red)}
+.card-title{font-size:18px;font-weight:800;margin-bottom:24px;display:flex;align-items:center;gap:10px}
+.card-title .num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:white}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{margin-bottom:20px}
+.form-label{display:block;font-size:13px;font-weight:600;color:var(--gray-600);margin-bottom:6px}
+.form-label .req{color:var(--red);margin-left:2px}
+.form-input,.form-select,.form-textarea{width:100%;padding:11px 14px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);font-size:14px;font-family:inherit;outline:none;transition:border-color 0.2s;background:white}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--gold)}
+.form-textarea{resize:vertical;min-height:80px}
+
+.upload-area{border:2px dashed var(--gray-200);border-radius:var(--radius);padding:32px;text-align:center;color:var(--gray-400);cursor:pointer;transition:border-color 0.2s}
+.upload-area:hover{border-color:var(--gold)}
+.upload-icon{font-size:32px;margin-bottom:8px}
+.upload-text{font-size:13px}
+
+/* Plans */
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plan-card{border:2px solid var(--gray-200);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:all 0.2s;position:relative}
+.plan-card:hover{border-color:var(--gold)}
+.plan-card.selected{border-color:var(--navy);background:rgba(15,15,26,0.02)}
+.plan-card.recommended{border-color:var(--red)}
+.plan-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;color:white;background:var(--red)}
+.plan-name{font-size:16px;font-weight:700;margin-bottom:8px;margin-top:8px}
+.plan-price{font-size:24px;font-weight:900;color:var(--navy);margin-bottom:4px}
+.plan-period{font-size:12px;color:var(--gray-400);margin-bottom:16px}
+.plan-features{list-style:none;text-align:left;font-size:13px;color:var(--gray-600)}
+.plan-features li{padding:6px 0;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;gap:8px}
+.plan-features li:last-child{border-bottom:none}
+.plan-check{color:var(--red);font-weight:700}
+
+/* Bottom */
+.terms{display:flex;align-items:flex-start;gap:10px;margin:32px 0 20px;font-size:14px;color:var(--gray-600)}
+.terms input{margin-top:4px}
+.btn-register{width:100%;padding:16px;border-radius:var(--radius-sm);font-size:16px;font-weight:700;color:white;background:var(--navy);border:none;cursor:pointer;font-family:inherit;transition:background 0.2s}
+.btn-register:hover{background:#1a1a2e}
+.links{text-align:center;margin-top:20px;font-size:14px;color:var(--gray-500)}
+.links a{color:var(--red);font-weight:600}
+
+@media(max-width:640px){
+  .form-row{grid-template-columns:1fr}
+  .plan-grid{grid-template-columns:1fr}
+  .steps{flex-wrap:wrap;gap:4px}
+  .container{padding:32px 16px}
+  .form-card{padding:24px 18px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a href="index.html" class="logo">
+    <div class="logo-mark">祭</div>
+    <span data-ja="祭りコネクト" data-en="Matsuri Connect">祭りコネクト</span>
+  </a>
+  <div class="header-actions">
+    <a href="login.html" class="header-link" data-ja="ログイン" data-en="Login">ログイン</a>
+    <button class="header-lang" id="langBtn" onclick="toggleLang()">EN</button>
+  </div>
+</div>
+
+<div class="container">
+  <h1 class="page-title" data-ja="企業アカウントを登録する" data-en="Register a Corporate Account">企業アカウントを登録する</h1>
+  <p class="page-sub" data-ja="祭りへの出展・スポンサーシップで、日本の文化を一緒に盛り上げましょう" data-en="Exhibit at festivals, become a sponsor, and help celebrate Japan's culture">祭りへの出展・スポンサーシップで、日本の文化を一緒に盛り上げましょう</p>
+
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><span data-ja="企業情報" data-en="Company Info">企業情報</span></div>
+    <span class="step-arrow">→</span>
+    <div class="step"><div class="step-num">2</div><span data-ja="担当者情報" data-en="Contact Info">担当者情報</span></div>
+    <span class="step-arrow">→</span>
+    <div class="step"><div class="step-num">3</div><span data-ja="プラン選択" data-en="Select Plan">プラン選択</span></div>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="form-card">
+    <div class="card-title"><div class="num" style="background:var(--navy)">1</div><span data-ja="企業情報" data-en="Company Information">企業情報</span></div>
+    <div class="form-group">
+      <label class="form-label"><span data-ja="会社名" data-en="Company Name">会社名</span><span class="req">*</span></label>
+      <input type="text" class="form-input" placeholder="例：株式会社サントリー">
+    </div>
+    <div class="form-group">
+      <label class="form-label"><span data-ja="会社名（カナ）" data-en="Company Name (Kana)">会社名（カナ）</span></label>
+      <input type="text" class="form-input" placeholder="例：カブシキガイシャサントリー">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label"><span data-ja="業種" data-en="Industry">業種</span><span class="req">*</span></label>
+        <select class="form-select">
+          <option data-ja="選択してください" data-en="Select">選択してください</option>
+          <option data-ja="食品・飲料" data-en="Food & Beverage">食品・飲料</option>
+          <option data-ja="IT・テクノロジー" data-en="IT & Technology">IT・テクノロジー</option>
+          <option data-ja="小売・流通" data-en="Retail">小売・流通</option>
+          <option data-ja="旅行・観光" data-en="Travel & Tourism">旅行・観光</option>
+          <option data-ja="メディア・広告" data-en="Media & Advertising">メディア・広告</option>
+          <option data-ja="不動産" data-en="Real Estate">不動産</option>
+          <option data-ja="金融" data-en="Finance">金融</option>
+          <option data-ja="その他" data-en="Other">その他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span data-ja="電話番号" data-en="Phone">電話番号</span><span class="req">*</span></label>
+        <input type="tel" class="form-input" placeholder="03-1234-5678">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label"><span data-ja="郵便番号" data-en="Postal Code">郵便番号</span></label>
+        <input type="text" class="form-input" placeholder="135-0091">
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span data-ja="都道府県" data-en="Prefecture">都道府県</span></label>
+        <select class="form-select">
+          <option>東京都</option><option>大阪府</option><option>京都府</option><option>愛知県</option><option>福岡県</option><option>北海道</option><option>その他</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label"><span data-ja="住所" data-en="Address">住所</span></label>
+      <input type="text" class="form-input" placeholder="港区台場2-3-3">
+    </div>
+    <div class="form-group">
+      <label class="form-label"><span data-ja="会社URL" data-en="Company URL">会社URL</span></label>
+      <input type="url" class="form-input" placeholder="https://www.example.co.jp">
+    </div>
+    <div class="form-group">
+      <label class="form-label"><span data-ja="会社ロゴ" data-en="Company Logo">会社ロゴ</span></label>
+      <div class="upload-area">
+        <div class="upload-icon">&#x1F3E2;</div>
+        <div class="upload-text" data-ja="クリックまたはドラッグ&ドロップでアップロード" data-en="Click or drag & drop to upload">クリックまたはドラッグ&ドロップでアップロード</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="form-card">
+    <div class="card-title"><div class="num" style="background:var(--gold)">2</div><span data-ja="担当者情報" data-en="Contact Person">担当者情報</span></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label"><span data-ja="担当者名（姓）" data-en="Last Name">担当者名（姓）</span><span class="req">*</span></label>
+        <input type="text" class="form-input" placeholder="山田">
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span data-ja="担当者名（名）" data-en="First Name">担当者名（名）</span><span class="req">*</span></label>
+        <input type="text" class="form-input" placeholder="太郎">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label"><span data-ja="部署" data-en="Department">部署</span></label>
+        <input type="text" class="form-input" placeholder="マーケティング部">
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span data-ja="役職" data-en="Title">役職</span></label>
+        <input type="text" class="form-input" placeholder="課長">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label"><span data-ja="メールアドレス" data-en="Email">メールアドレス</span><span class="req">*</span></label>
+      <input type="email" class="form-input" placeholder="yamada@example.co.jp">
+    </div>
+    <div class="form-group">
+      <label class="form-label"><span data-ja="電話番号（直通）" data-en="Direct Phone">電話番号（直通）</span></label>
+      <input type="tel" class="form-input" placeholder="090-1234-5678">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label"><span data-ja="パスワード" data-en="Password">パスワード</span><span class="req">*</span></label>
+        <input type="password" class="form-input" placeholder="8文字以上">
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span data-ja="パスワード確認" data-en="Confirm Password">パスワード確認</span><span class="req">*</span></label>
+        <input type="password" class="form-input" placeholder="もう一度入力">
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="form-card">
+    <div class="card-title"><div class="num" style="background:var(--red)">3</div><span data-ja="プラン選択" data-en="Select Plan">プラン選択</span></div>
+    <div class="plan-grid">
+      <div class="plan-card" onclick="selectPlan(this)">
+        <div class="plan-name" data-ja="スタンダード" data-en="Standard">スタンダード</div>
+        <div class="plan-price">¥50,000</div>
+        <div class="plan-period" data-ja="/ 月額（税別）" data-en="/ month (excl. tax)">/ 月額（税別）</div>
+        <ul class="plan-features">
+          <li><span class="plan-check">✓</span><span data-ja="イベント出展 月1回" data-en="1 event/month">イベント出展 月1回</span></li>
+          <li><span class="plan-check">✓</span><span data-ja="応募者管理ダッシュボード" data-en="Applicant dashboard">応募者管理ダッシュボード</span></li>
+          <li><span class="plan-check">✓</span><span data-ja="メール通知" data-en="Email alerts">メール通知</span></li>
+          <li><span class="plan-check">✓</span><span data-ja="基本レポート" data-en="Basic reports">基本レポート</span></li>
+        </ul>
+      </div>
+      <div class="plan-card recommended selected" onclick="selectPlan(this)">
+        <div class="plan-badge" data-ja="おすすめ" data-en="Recommended">おすすめ</div>
+        <div class="plan-name" data-ja="ビジネス" data-en="Business">ビジネス</div>
+        <div class="plan-price">¥120,000</div>
+        <div class="plan-period" data-ja="/ 月額（税別）" data-en="/ month (excl. tax)">/ 月額（税別）</div>
+        <ul class="plan-features">
+          <li><span class="plan-check">✓</span><span data-ja="イベント出展 月3回" data-en="3 events/month">イベント出展 月3回</span></li>
+          <li><span class="plan-check">✓</span><span data-ja="スポンサー枠 シルバー" data-en="Silver sponsorship">スポンサー枠 シルバー</span></li>
+          <li><span class="plan-check">✓</span><span data-ja="CRM連携" data-en="CRM integration">CRM連携</span></li>
+          <li><span class="plan-check">✓</span><span data-ja="詳細分析レポート" data-en="Advanced analytics">詳細分析レポート</span></li>
+          <li><span class="plan-check">✓</span><span data-ja="優先サポート" data-en="Priority support">優先サポート</span></li>
+        </ul>
+      </div>
+      <div class="plan-card" onclick="selectPlan(this)">
+        <div class="plan-name" data-ja="エンタープライズ" data-en="Enterprise">エンタープライズ</div>
+        <div class="plan-price">¥300,000</div>
+        <div class="plan-period" data-ja="/ 月額（税別）" data-en="/ month (excl. tax)">/ 月額（税別）</div>
+        <ul class="plan-features">
+          <li><span class="plan-check">✓</span><span data-ja="イベント出展 無制限" data-en="Unlimited events">イベント出展 無制限</span></li>
+          <li><span class="plan-check">✓</span><span data-ja="スポンサー枠 ゴールド" data-en="Gold sponsorship">スポンサー枠 ゴールド</span></li>
+          <li><span class="plan-check">✓</span><span data-ja="専属担当者" data-en="Dedicated manager">専属担当者</span></li>
+          <li><span class="plan-check">✓</span><span data-ja="カスタムブランディング" data-en="Custom branding">カスタムブランディング</span></li>
+          <li><span class="plan-check">✓</span><span data-ja="API連携" data-en="API access">API連携</span></li>
+          <li><span class="plan-check">✓</span><span data-ja="全機能利用可能" data-en="All features">全機能利用可能</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom -->
+  <div class="terms">
+    <input type="checkbox" id="terms">
+    <label for="terms" data-ja="<a href='#' style='color:var(--red)'>利用規約</a>と<a href='#' style='color:var(--red)'>プライバシーポリシー</a>に同意する" data-en="I agree to the <a href='#' style='color:var(--red)'>Terms</a> and <a href='#' style='color:var(--red)'>Privacy Policy</a>"><a href="#" style="color:var(--red)">利用規約</a>と<a href="#" style="color:var(--red)">プライバシーポリシー</a>に同意する</label>
+  </div>
+  <button class="btn-register" onclick="alert('企業登録が完了しました！ダッシュボードに移動します。'); window.location.href='dashboard-company.html';" data-ja="企業アカウントを登録する" data-en="Register Corporate Account">企業アカウントを登録する</button>
+
+  <div class="links" style="margin-top:16px">
+    <span data-ja="すでにアカウントをお持ちの方は" data-en="Already have an account?">すでにアカウントをお持ちの方は</span>
+    <a href="login.html" data-ja="ログイン" data-en="Login">ログイン</a>
+  </div>
+  <div class="links" style="margin-top:8px">
+    <span data-ja="個人の方は" data-en="For individuals,">個人の方は</span>
+    <a href="register-performer.html" data-ja="こちら" data-en="click here">こちら</a>
+  </div>
+</div>
+
+<script>
+let lang='ja';
+function toggleLang(){
+  lang=lang==='ja'?'en':'ja';
+  document.getElementById('langBtn').textContent=lang==='ja'?'EN':'JP';
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-ja][data-en]').forEach(el=>{el.innerHTML=el.getAttribute('data-'+lang)});
+}
+function selectPlan(el){
+  document.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+</script>
+</body>
+</html>

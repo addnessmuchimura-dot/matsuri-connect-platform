@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>サポーターになる — 祭りコネクト</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;900&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --red: #C41E3A;
+      --red-dark: #9B1830;
+      --red-light: #FDF0F3;
+      --gold: #C9A84C;
+      --gold-light: #FBF7EC;
+      --navy: #0F0F1A;
+      --white: #FFFFFF;
+      --gray-50: #FAFAFA;
+      --gray-100: #F4F4F5;
+      --gray-200: #E4E4E7;
+      --gray-300: #D4D4D8;
+      --gray-400: #A1A1AA;
+      --gray-500: #71717A;
+      --gray-600: #52525B;
+      --gray-700: #3F3F46;
+      --gray-800: #27272A;
+      --gray-900: #18181B;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--white); color: var(--gray-800);
+      line-height: 1.7; overflow-x: hidden;
+      word-break: keep-all; overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; font-family: inherit; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3, h4 { text-wrap: balance; word-break: keep-all; }
+    p { text-wrap: pretty; }
+
+    /* ===== Nav ===== */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(15,15,26,0.92);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      height: 72px;
+    }
+    .nav-inner {
+      max-width: 1240px; margin: 0 auto; padding: 0 32px;
+      display: flex; align-items: center; justify-content: space-between; height: 100%;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 18px; font-weight: 800; color: white; letter-spacing: -0.02em;
+    }
+    .logo-mark {
+      width: 38px; height: 38px; background: var(--red);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 20px; font-weight: 900;
+    }
+    .nav-links { display: flex; gap: 2px; }
+    .nav-link {
+      padding: 8px 18px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.55);
+      transition: all 0.2s var(--ease); background: none;
+    }
+    .nav-link:hover { color: rgba(255,255,255,0.9); }
+    .nav-link.active { color: white; background: rgba(255,255,255,0.08); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .nav-lang {
+      padding: 7px 16px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.2s var(--ease); cursor: pointer; letter-spacing: 0.05em;
+    }
+    .nav-lang:hover { background: rgba(255,255,255,0.15); color: white; }
+    .mobile-menu-btn { display: none; background: none; color: white; font-size: 22px; padding: 6px; }
+
+    /* ===== Hero ===== */
+    .hero {
+      margin-top: 72px; min-height: 480px;
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      padding: 80px 32px;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background: linear-gradient(135deg, var(--navy) 0%, #1a1a2e 40%, #2d1b3d 100%);
+    }
+    .hero-bg::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 20% 50%, rgba(196,30,58,0.15) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 50%, rgba(201,168,76,0.1) 0%, transparent 60%);
+    }
+    .hero-content {
+      position: relative; z-index: 1;
+      max-width: 780px; text-align: center; color: white;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 20px; border-radius: 100px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+      font-size: 13px; font-weight: 600; color: var(--gold);
+      margin-bottom: 32px; backdrop-filter: blur(12px); letter-spacing: 0.04em;
+    }
+    .hero h1 {
+      font-size: 46px; font-weight: 900; line-height: 1.25;
+      margin-bottom: 24px; letter-spacing: -0.03em;
+    }
+    .hero h1 .gold {
+      background: linear-gradient(135deg, var(--gold) 0%, #E8D48B 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-size: 17px; color: rgba(255,255,255,0.75);
+      max-width: 580px; margin: 0 auto; line-height: 1.9;
+    }
+
+    /* ===== Common ===== */
+    .section { padding: 120px 32px; }
+    .section-head { text-align: center; margin-bottom: 64px; }
+    .section-tag {
+      display: inline-block; padding: 5px 16px; border-radius: 100px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.15em; margin-bottom: 16px;
+    }
+    .tag-red { color: var(--red); background: var(--red-light); }
+    .tag-gold { color: var(--gold); background: var(--gold-light); }
+    .section-title {
+      font-size: 34px; font-weight: 900; color: var(--gray-900);
+      margin-bottom: 16px; letter-spacing: -0.02em; line-height: 1.35;
+    }
+    .section-sub {
+      font-size: 15px; color: var(--gray-500); max-width: 520px;
+      margin: 0 auto; line-height: 1.9;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+
+    /* ===== Steps ===== */
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+      position: relative;
+    }
+    .steps-grid::before {
+      content: ''; position: absolute; top: 56px; left: 16.67%; right: 16.67%;
+      height: 2px; background: linear-gradient(90deg, var(--red), var(--gold), var(--red));
+      opacity: 0.2; z-index: 0;
+    }
+    .step-card {
+      text-align: center; position: relative; z-index: 1;
+      padding: 40px 24px; background: white;
+      border-radius: var(--radius-xl); box-shadow: var(--shadow-lg);
+      transition: all 0.3s var(--ease);
+    }
+    .step-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-xl); }
+    .step-icon {
+      width: 72px; height: 72px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; font-size: 32px;
+    }
+    .step-icon-red { background: var(--red-light); color: var(--red); }
+    .step-icon-gold { background: var(--gold-light); color: var(--gold); }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 50%;
+      font-size: 13px; font-weight: 800; color: white;
+      margin-bottom: 14px;
+    }
+    .step-card h3 {
+      font-size: 18px; font-weight: 800; margin-bottom: 10px; color: var(--gray-900);
+    }
+    .step-card p {
+      font-size: 14px; color: var(--gray-500); line-height: 1.8;
+    }
+    .step-arrow {
+      display: none;
+    }
+
+    /* ===== Benefits ===== */
+    .benefits-bg { background: var(--gray-50); }
+    .benefits-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    }
+    .benefit-card {
+      background: white; border-radius: var(--radius-lg);
+      padding: 36px 24px; text-align: center;
+      box-shadow: var(--shadow); transition: all 0.3s var(--ease);
+      border: 1px solid var(--gray-100);
+    }
+    .benefit-card:hover {
+      transform: translateY(-5px); box-shadow: var(--shadow-xl);
+      border-color: var(--red-light);
+    }
+    .benefit-icon {
+      width: 64px; height: 64px; border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; font-size: 28px;
+      background: var(--red-light); color: var(--red);
+    }
+    .benefit-card h3 {
+      font-size: 16px; font-weight: 800; margin-bottom: 10px; color: var(--gray-900);
+    }
+    .benefit-card p {
+      font-size: 13px; color: var(--gray-500); line-height: 1.8;
+    }
+
+    /* ===== Plans ===== */
+    .plans-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      align-items: start;
+    }
+    .plan-card {
+      background: white; border-radius: var(--radius-xl);
+      padding: 40px 32px; text-align: center;
+      box-shadow: var(--shadow-lg); transition: all 0.3s var(--ease);
+      border: 2px solid var(--gray-100); position: relative; overflow: hidden;
+    }
+    .plan-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-xl); }
+    .plan-card.featured {
+      border-color: var(--red);
+      box-shadow: 0 20px 40px -10px rgba(196,30,58,0.15);
+    }
+    .plan-badge {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      padding: 6px 24px; border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+      font-size: 11px; font-weight: 700; color: white;
+      background: var(--red); letter-spacing: 0.06em;
+    }
+    .plan-name {
+      font-size: 18px; font-weight: 800; color: var(--gray-900);
+      margin-bottom: 8px; margin-top: 8px;
+    }
+    .plan-price {
+      font-size: 40px; font-weight: 900; color: var(--gray-900);
+      margin-bottom: 4px; line-height: 1.2;
+    }
+    .plan-price .yen { font-size: 20px; font-weight: 700; }
+    .plan-price .period {
+      font-size: 14px; font-weight: 500; color: var(--gray-400);
+    }
+    .plan-desc {
+      font-size: 13px; color: var(--gray-500); margin-bottom: 28px; line-height: 1.7;
+    }
+    .plan-features {
+      list-style: none; text-align: left; margin-bottom: 32px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .plan-features li {
+      font-size: 14px; color: var(--gray-600); display: flex; align-items: flex-start; gap: 10px;
+      line-height: 1.5;
+    }
+    .plan-features li::before {
+      content: '\2713'; flex-shrink: 0;
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      background: var(--red-light); color: var(--red);
+    }
+    .plan-card.featured .plan-features li::before {
+      background: var(--red); color: white;
+    }
+    .btn-plan {
+      width: 100%; padding: 14px; border-radius: var(--radius-sm);
+      font-size: 15px; font-weight: 700; transition: all 0.25s var(--ease);
+    }
+    .btn-plan-outline {
+      color: var(--red); background: var(--red-light);
+      border: 1.5px solid transparent;
+    }
+    .btn-plan-outline:hover { border-color: var(--red); }
+    .btn-plan-red {
+      color: white; background: var(--red);
+      box-shadow: 0 4px 16px rgba(196,30,58,0.25);
+    }
+    .btn-plan-red:hover { background: var(--red-dark); box-shadow: 0 8px 24px rgba(196,30,58,0.35); }
+    .btn-plan-gold {
+      color: var(--navy); background: linear-gradient(135deg, var(--gold), #E0C36A);
+      box-shadow: 0 4px 16px rgba(201,168,76,0.25);
+    }
+    .btn-plan-gold:hover { box-shadow: 0 8px 24px rgba(201,168,76,0.35); }
+
+    /* ===== Registration CTA ===== */
+    .cta-register {
+      padding: 120px 32px; text-align: center;
+      background: linear-gradient(135deg, #8B1425 0%, var(--red) 50%, #D94F6B 100%);
+      color: white; position: relative; overflow: hidden;
+    }
+    .cta-register::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.06) 0%, transparent 60%);
+    }
+    .cta-inner { position: relative; max-width: 560px; margin: 0 auto; }
+    .cta-inner h2 { font-size: 34px; font-weight: 900; margin-bottom: 16px; line-height: 1.35; }
+    .cta-inner p {
+      font-size: 16px; color: rgba(255,255,255,0.85); margin-bottom: 48px; line-height: 1.9;
+    }
+    .reg-form {
+      background: white; border-radius: var(--radius-xl);
+      padding: 40px; text-align: left; box-shadow: var(--shadow-xl);
+    }
+    .reg-form h3 {
+      font-size: 20px; font-weight: 800; color: var(--gray-900);
+      margin-bottom: 8px; text-align: center;
+    }
+    .reg-form .form-sub {
+      font-size: 14px; color: var(--gray-500); text-align: center;
+      margin-bottom: 32px;
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      display: block; font-size: 13px; font-weight: 600;
+      color: var(--gray-700); margin-bottom: 8px;
+    }
+    .form-input, .form-select {
+      width: 100%; padding: 12px 16px;
+      border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+      font-size: 15px; font-family: inherit; outline: none;
+      transition: border-color 0.2s var(--ease); background: white;
+      color: var(--gray-800);
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--red); }
+    .form-input::placeholder { color: var(--gray-400); }
+    .form-select { appearance: none; cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A1A1AA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center;
+      padding-right: 40px;
+    }
+    .btn-submit {
+      width: 100%; padding: 16px; border-radius: var(--radius-sm);
+      font-size: 16px; font-weight: 700; color: white;
+      background: var(--red); transition: all 0.25s var(--ease);
+      box-shadow: 0 4px 16px rgba(196,30,58,0.25);
+      margin-top: 8px;
+    }
+    .btn-submit:hover { background: var(--red-dark); box-shadow: 0 8px 24px rgba(196,30,58,0.35); transform: translateY(-1px); }
+    .form-note {
+      font-size: 12px; color: var(--gray-400); text-align: center;
+      margin-top: 16px; line-height: 1.6;
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      background: var(--navy); color: rgba(255,255,255,0.5); padding: 80px 32px 40px;
+    }
+    .footer-grid {
+      max-width: 1240px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px; margin-bottom: 48px;
+    }
+    .footer-brand h3 {
+      font-size: 20px; font-weight: 900; color: white;
+      margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+    }
+    .footer-brand p { font-size: 14px; line-height: 1.9; }
+    .footer h4 {
+      font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.3);
+      text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 20px;
+    }
+    .footer-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-list a {
+      font-size: 14px; transition: color 0.2s; color: rgba(255,255,255,0.5);
+    }
+    .footer-list a:hover { color: white; }
+    .footer-bottom {
+      max-width: 1240px; margin: 0 auto;
+      padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; flex-wrap: wrap; gap: 12px;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1024px) {
+      .benefits-grid { grid-template-columns: repeat(2, 1fr); }
+      .plans-grid { grid-template-columns: repeat(2, 1fr); }
+      .plans-grid .plan-card:last-child { grid-column: span 2; max-width: 480px; margin: 0 auto; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .mobile-menu-btn { display: block; }
+      .hero h1 { font-size: 30px; }
+      .hero-sub { font-size: 15px; }
+      .hero { padding: 60px 20px; min-height: 380px; }
+      .section { padding: 80px 20px; }
+      .section-title { font-size: 26px; }
+      .steps-grid { grid-template-columns: 1fr; gap: 20px; }
+      .steps-grid::before { display: none; }
+      .benefits-grid { grid-template-columns: 1fr; max-width: 400px; margin: 0 auto; }
+      .plans-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+      .plans-grid .plan-card:last-child { grid-column: auto; max-width: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+      .cta-register { padding: 80px 20px; }
+      .cta-inner h2 { font-size: 26px; }
+      .reg-form { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-mark">祭</div>
+      <span data-ja="祭りコネクト" data-en="Matsuri Connect">祭りコネクト</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="festivals.html" class="nav-link" data-ja="祭りを探す" data-en="Festivals">祭りを探す</a>
+      <a href="performers.html" class="nav-link" data-ja="推しを見つける" data-en="Performers">推しを見つける</a>
+      <a href="index.html#events" class="nav-link" data-ja="イベント" data-en="Events">イベント</a>
+      <a href="supporter.html" class="nav-link active" data-ja="サポーター" data-en="Supporter">サポーター</a>
+      <a href="teams.html" class="nav-link" data-ja="チームを探す" data-en="Teams">チームを探す</a>
+    </div>
+    <div class="nav-actions">
+      <a href="login.html" class="nav-lang" style="background:var(--red);color:white;border-color:var(--red);" data-ja="ログイン" data-en="Login">ログイン</a>
+      <button class="nav-lang" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="mobile-menu-btn" onclick="toggleMobile()">&#9776;</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag" data-ja="推しを応援する新しいかたち" data-en="A New Way to Support Your Favorites">推しを応援する新しいかたち</div>
+    <h1>
+      <span data-ja="サポーターに" data-en="Become a ">サポーターに</span><br>
+      <span class="gold" data-ja="なる" data-en="Supporter">なる</span>
+    </h1>
+    <p class="hero-sub" data-ja="お気に入りのチームや担い手をもっと近くで応援しよう。練習の見学、優先観覧席、限定グッズなど、サポーターだけの特別な体験が待っています。" data-en="Support your favorite teams and performers up close. Enjoy practice visits, priority seating, exclusive merchandise, and special experiences reserved just for supporters.">お気に入りのチームや担い手をもっと近くで応援しよう。練習の見学、優先観覧席、限定グッズなど、サポーターだけの特別な体験が待っています。</p>
+  </div>
+</section>
+
+<!-- 3 Steps -->
+<section class="section" id="steps">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag tag-red" data-ja="かんたん3ステップ" data-en="3 SIMPLE STEPS">かんたん3ステップ</div>
+      <h2 class="section-title" data-ja="サポーターになるまでの流れ" data-en="How to Become a Supporter">サポーターになるまでの流れ</h2>
+      <p class="section-sub" data-ja="たった3つのステップで、あなたも祭りサポーターに。登録は無料プランからスタートできます。" data-en="Just three steps to become a festival supporter. Start with the free plan anytime.">たった3つのステップで、あなたも祭りサポーターに。登録は無料プランからスタートできます。</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-icon step-icon-red">&#x1F50D;</div>
+        <div class="step-num" style="background:var(--red);">1</div>
+        <h3 data-ja="チームを選ぶ" data-en="Choose a Team">チームを選ぶ</h3>
+        <p data-ja="阿波踊り、よさこい、和太鼓など、日本全国のチームからお気に入りを見つけましょう。ジャンルやエリアで絞り込めます。" data-en="Find your favorite from teams across Japan: Awa Odori, Yosakoi, Taiko, and more. Filter by genre or region.">阿波踊り、よさこい、和太鼓など、日本全国のチームからお気に入りを見つけましょう。ジャンルやエリアで絞り込めます。</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon step-icon-gold">&#x1F4DD;</div>
+        <div class="step-num" style="background:var(--gold);">2</div>
+        <h3 data-ja="サポーター登録" data-en="Register as Supporter">サポーター登録</h3>
+        <p data-ja="無料プランから始められます。メールアドレスとお名前を入力するだけ。月額プランにアップグレードすれば、さらに充実した特典が受けられます。" data-en="Start with the free plan. Just enter your name and email. Upgrade to a monthly plan for even more exclusive perks.">無料プランから始められます。メールアドレスとお名前を入力するだけ。月額プランにアップグレードすれば、さらに充実した特典が受けられます。</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon step-icon-red">&#x1F389;</div>
+        <div class="step-num" style="background:var(--red);">3</div>
+        <h3 data-ja="特典を楽しむ" data-en="Enjoy the Perks">特典を楽しむ</h3>
+        <p data-ja="練習の見学や優先観覧席、限定グッズの購入権、担い手との交流イベントなど、サポーターだけの特別な体験をお楽しみください。" data-en="Enjoy practice visits, priority seating, exclusive merch access, and meet-and-greet events with performers.">練習の見学や優先観覧席、限定グッズの購入権、担い手との交流イベントなど、サポーターだけの特別な体験をお楽しみください。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Benefits -->
+<section class="section benefits-bg" id="benefits">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag tag-gold" data-ja="サポーター特典" data-en="SUPPORTER PERKS">サポーター特典</div>
+      <h2 class="section-title" data-ja="サポーターだけの特別な体験" data-en="Exclusive Experiences for Supporters">サポーターだけの特別な体験</h2>
+      <p class="section-sub" data-ja="ただ観るだけじゃない。祭りの裏側まで楽しめる、サポーターだけの特典をご紹介します。" data-en="Go beyond watching. Discover exclusive perks that bring you closer to the heart of the festival.">ただ観るだけじゃない。祭りの裏側まで楽しめる、サポーターだけの特典をご紹介します。</p>
+    </div>
+    <div class="benefits-grid">
+      <div class="benefit-card">
+        <div class="benefit-icon">&#x1F440;</div>
+        <h3 data-ja="練習の見学" data-en="Practice Visits">練習の見学</h3>
+        <p data-ja="本番では見られない練習風景を間近で見学。担い手たちの真剣な姿に、もっと好きになるはず。" data-en="Watch rehearsals up close. Seeing performers practice seriously will deepen your appreciation.">本番では見られない練習風景を間近で見学。担い手たちの真剣な姿に、もっと好きになるはず。</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon" style="background:var(--gold-light);color:var(--gold);">&#x1F3AA;</div>
+        <h3 data-ja="優先観覧席" data-en="Priority Seating">優先観覧席</h3>
+        <p data-ja="本番の祭りで最高のポジションから観覧。一般席では味わえない迫力と臨場感を体験できます。" data-en="Get the best viewing spots at festivals. Experience the power and excitement that general seats can't offer.">本番の祭りで最高のポジションから観覧。一般席では味わえない迫力と臨場感を体験できます。</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">&#x1F381;</div>
+        <h3 data-ja="限定グッズ" data-en="Exclusive Merchandise">限定グッズ</h3>
+        <p data-ja="サポーター限定の手ぬぐい、Tシャツ、お守りなど。一般販売されないレアなアイテムが手に入ります。" data-en="Supporter-only tenugui, T-shirts, lucky charms, and more. Get rare items not available to the public.">サポーター限定の手ぬぐい、Tシャツ、お守りなど。一般販売されないレアなアイテムが手に入ります。</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon" style="background:var(--gold-light);color:var(--gold);">&#x1F91D;</div>
+        <h3 data-ja="担い手との交流" data-en="Meet Performers">担い手との交流</h3>
+        <p data-ja="定期的な交流イベントや打ち上げへの参加権。推しの担い手と直接話せる特別な機会です。" data-en="Join regular meetups and after-parties. A special chance to talk directly with your favorite performers.">定期的な交流イベントや打ち上げへの参加権。推しの担い手と直接話せる特別な機会です。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Plans -->
+<section class="section" id="plans">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag tag-red" data-ja="プラン一覧" data-en="PLANS">プラン一覧</div>
+      <h2 class="section-title" data-ja="あなたに合ったプランを選ぼう" data-en="Choose Your Plan">あなたに合ったプランを選ぼう</h2>
+      <p class="section-sub" data-ja="まずは無料プランから気軽にスタート。もっと深く応援したくなったら、いつでもアップグレードできます。" data-en="Start free, upgrade anytime. The more you engage, the closer you get to your favorite teams.">まずは無料プランから気軽にスタート。もっと深く応援したくなったら、いつでもアップグレードできます。</p>
+    </div>
+    <div class="plans-grid">
+      <!-- Free -->
+      <div class="plan-card">
+        <div class="plan-name" data-ja="フリープラン" data-en="Free Plan">フリープラン</div>
+        <div class="plan-price" data-ja="<span class='yen'>&yen;</span>0" data-en="<span class='yen'>&yen;</span>0"><span class="yen">&yen;</span>0</div>
+        <div class="plan-desc" data-ja="まずはここから。推しチームの最新情報をキャッチしよう。" data-en="Start here. Stay updated on your favorite team's latest news.">まずはここから。推しチームの最新情報をキャッチしよう。</div>
+        <ul class="plan-features">
+          <li data-ja="チームのフォロー（最大3チーム）" data-en="Follow teams (up to 3)">チームのフォロー（最大3チーム）</li>
+          <li data-ja="公開イベント情報の閲覧" data-en="View public event information">公開イベント情報の閲覧</li>
+          <li data-ja="月1回のニュースレター" data-en="Monthly newsletter">月1回のニュースレター</li>
+          <li data-ja="担い手への投げ銭" data-en="Tip performers">担い手への投げ銭</li>
+        </ul>
+        <button class="btn-plan btn-plan-outline" onclick="scrollToForm()" data-ja="無料で始める" data-en="Get Started Free">無料で始める</button>
+      </div>
+      <!-- Monthly -->
+      <div class="plan-card featured">
+        <div class="plan-badge" data-ja="おすすめ" data-en="POPULAR">おすすめ</div>
+        <div class="plan-name" data-ja="月額プラン" data-en="Monthly Plan">月額プラン</div>
+        <div class="plan-price" data-ja="<span class='yen'>&yen;</span>980<span class='period'>/月</span>" data-en="<span class='yen'>&yen;</span>980<span class='period'>/mo</span>"><span class="yen">&yen;</span>980<span class="period">/月</span></div>
+        <div class="plan-desc" data-ja="練習見学や優先席で、祭りをもっと身近に感じよう。" data-en="Get closer with practice visits and priority seating.">練習見学や優先席で、祭りをもっと身近に感じよう。</div>
+        <ul class="plan-features">
+          <li data-ja="フリープランの全特典" data-en="All Free plan perks">フリープランの全特典</li>
+          <li data-ja="チームのフォロー（無制限）" data-en="Follow unlimited teams">チームのフォロー（無制限）</li>
+          <li data-ja="練習の見学（月2回まで）" data-en="Practice visits (up to 2/month)">練習の見学（月2回まで）</li>
+          <li data-ja="本番の優先観覧席" data-en="Priority seating at festivals">本番の優先観覧席</li>
+          <li data-ja="限定グッズの購入権" data-en="Exclusive merchandise access">限定グッズの購入権</li>
+          <li data-ja="サポーター限定配信" data-en="Supporter-only live streams">サポーター限定配信</li>
+        </ul>
+        <button class="btn-plan btn-plan-red" onclick="scrollToForm()" data-ja="月額プランに申し込む" data-en="Subscribe Monthly">月額プランに申し込む</button>
+      </div>
+      <!-- Premium -->
+      <div class="plan-card">
+        <div class="plan-name" data-ja="プレミアムプラン" data-en="Premium Plan">プレミアムプラン</div>
+        <div class="plan-price" data-ja="<span class='yen'>&yen;</span>2,980<span class='period'>/月</span>" data-en="<span class='yen'>&yen;</span>2,980<span class='period'>/mo</span>"><span class="yen">&yen;</span>2,980<span class="period">/月</span></div>
+        <div class="plan-desc" data-ja="担い手との交流イベントなど、最高のサポーター体験を。" data-en="The ultimate supporter experience with exclusive meetups.">担い手との交流イベントなど、最高のサポーター体験を。</div>
+        <ul class="plan-features">
+          <li data-ja="月額プランの全特典" data-en="All Monthly plan perks">月額プランの全特典</li>
+          <li data-ja="練習の見学（無制限）" data-en="Unlimited practice visits">練習の見学（無制限）</li>
+          <li data-ja="担い手との交流イベント参加" data-en="Performer meetup events">担い手との交流イベント参加</li>
+          <li data-ja="打ち上げへの参加権" data-en="After-party access">打ち上げへの参加権</li>
+          <li data-ja="プレミアム限定グッズ" data-en="Premium exclusive merchandise">プレミアム限定グッズ</li>
+          <li data-ja="チーム運営への意見投票" data-en="Vote on team decisions">チーム運営への意見投票</li>
+          <li data-ja="名前入り感謝ボードに掲載" data-en="Name on the thanks board">名前入り感謝ボードに掲載</li>
+        </ul>
+        <button class="btn-plan btn-plan-gold" onclick="scrollToForm()" data-ja="プレミアムに申し込む" data-en="Go Premium">プレミアムに申し込む</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Registration CTA -->
+<section class="cta-register" id="register">
+  <div class="cta-inner">
+    <h2 data-ja="さあ、サポーターになろう" data-en="Ready to Become a Supporter?">さあ、サポーターになろう</h2>
+    <p data-ja="まずは無料登録から。お気に入りのチームを選んで、祭りをもっと楽しもう。" data-en="Start with a free registration. Choose your favorite team and enjoy festivals like never before.">まずは無料登録から。お気に入りのチームを選んで、祭りをもっと楽しもう。</p>
+    <div class="reg-form">
+      <h3 data-ja="サポーター登録" data-en="Supporter Registration">サポーター登録</h3>
+      <p class="form-sub" data-ja="以下のフォームに入力して、サポーターになりましょう" data-en="Fill in the form below to become a supporter">以下のフォームに入力して、サポーターになりましょう</p>
+      <form onsubmit="handleSubmit(event)">
+        <div class="form-group">
+          <label class="form-label" data-ja="お名前" data-en="Full Name">お名前</label>
+          <input type="text" class="form-input" required
+            data-placeholder-ja="例：山田 太郎" data-placeholder-en="e.g., Taro Yamada"
+            placeholder="例：山田 太郎">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-ja="メールアドレス" data-en="Email Address">メールアドレス</label>
+          <input type="email" class="form-input" required
+            data-placeholder-ja="例：taro@example.com" data-placeholder-en="e.g., taro@example.com"
+            placeholder="例：taro@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-ja="応援したいチーム" data-en="Favorite Team">応援したいチーム</label>
+          <select class="form-select" required>
+            <option value="" data-ja="チームを選択してください" data-en="Select a team" disabled selected>チームを選択してください</option>
+            <option value="handai-ren" data-ja="阪大連（阿波踊り）" data-en="Handai-ren (Awa Odori)">阪大連（阿波踊り）</option>
+            <option value="hibiki" data-ja="響 -HIBIKI-（和太鼓）" data-en="HIBIKI (Taiko)">響 -HIBIKI-（和太鼓）</option>
+            <option value="kachoufugetsu" data-ja="花鳥風月（よさこい）" data-en="Kachoufugetsu (Yosakoi)">花鳥風月（よさこい）</option>
+            <option value="yamato" data-ja="大和魂（ねぶた）" data-en="Yamato Spirit (Nebuta)">大和魂（ねぶた）</option>
+            <option value="miyabi" data-ja="雅（祇園囃子）" data-en="Miyabi (Gion Bayashi)">雅（祇園囃子）</option>
+            <option value="other" data-ja="その他 / まだ決まっていない" data-en="Other / Not decided yet">その他 / まだ決まっていない</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-submit" data-ja="サポーター登録する（無料）" data-en="Register as Supporter (Free)">サポーター登録する（無料）</button>
+      </form>
+      <p class="form-note" data-ja="登録は無料です。有料プランはマイページからいつでもお申し込みいただけます。" data-en="Registration is free. You can upgrade to a paid plan anytime from your dashboard.">登録は無料です。有料プランはマイページからいつでもお申し込みいただけます。</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>
+        <span style="display:inline-flex;width:32px;height:32px;background:var(--red);border-radius:8px;align-items:center;justify-content:center;font-size:16px;color:white;">祭</span>
+        <span data-ja="祭りコネクト" data-en="Matsuri Connect">祭りコネクト</span>
+      </h3>
+      <p data-ja="日本の祭り文化を、次の世代へ、そして世界へ。踊っているだけで稼げる世界を目指して。" data-en="Bridging Japan's festival culture to the next generation and the world.">日本の祭り文化を、次の世代へ、そして世界へ。踊っているだけで稼げる世界を目指して。</p>
+    </div>
+    <div>
+      <h4 data-ja="祭りを探す" data-en="DISCOVER">祭りを探す</h4>
+      <ul class="footer-list">
+        <li><a href="festivals.html" data-ja="注目の祭り" data-en="Featured Festivals">注目の祭り</a></li>
+        <li><a href="index.html#events" data-ja="イベント" data-en="Events">イベント</a></li>
+        <li><a href="festivals.html" data-ja="エリアから探す" data-en="By Region">エリアから探す</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-ja="参加する" data-en="PARTICIPATE">参加する</h4>
+      <ul class="footer-list">
+        <li><a href="supporter.html" data-ja="サポーターになる" data-en="Become a Supporter">サポーターになる</a></li>
+        <li><a href="teams.html" data-ja="チームに参加する" data-en="Join a Team">チームに参加する</a></li>
+        <li><a href="performers.html" data-ja="担い手を応援する" data-en="Support Performers">担い手を応援する</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-ja="情報" data-en="INFO">情報</h4>
+      <ul class="footer-list">
+        <li><a href="index.html#culture" data-ja="私たちのビジョン" data-en="Our Vision">私たちのビジョン</a></li>
+        <li><a href="login.html" data-ja="ログイン" data-en="Login">ログイン</a></li>
+        <li><a href="register-performer.html" data-ja="担い手として登録" data-en="Register as Performer">担い手として登録</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 <span data-ja="祭り文化機構 / 合同会社もちもつ" data-en="Matsuri Culture Org / Mochimotsu LLC">祭り文化機構 / 合同会社もちもつ</span></span>
+    <span style="color: rgba(255,255,255,0.3);">
+      <span data-ja="プライバシーポリシー" data-en="Privacy">プライバシーポリシー</span> &middot;
+      <span data-ja="利用規約" data-en="Terms">利用規約</span>
+    </span>
+  </div>
+</footer>
+
+<script>
+let lang = 'ja';
+
+function toggleLang() {
+  lang = lang === 'ja' ? 'en' : 'ja';
+  document.getElementById('langBtn').textContent = lang === 'ja' ? 'EN' : 'JP';
+  document.documentElement.lang = lang;
+
+  // Update all bilingual text elements
+  document.querySelectorAll('[data-ja][data-en]').forEach(el => {
+    if (el.tagName === 'OPTION') {
+      el.textContent = el.getAttribute('data-' + lang);
+    } else if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+      // Skip form inputs
+    } else {
+      el.innerHTML = el.getAttribute('data-' + lang);
+    }
+  });
+
+  // Update placeholders
+  document.querySelectorAll('[data-placeholder-ja][data-placeholder-en]').forEach(el => {
+    el.placeholder = el.getAttribute('data-placeholder-' + lang);
+  });
+
+  // Update select default option text
+  document.querySelectorAll('select option[data-ja][data-en]').forEach(opt => {
+    opt.textContent = opt.getAttribute('data-' + lang);
+  });
+}
+
+function scrollToForm() {
+  const el = document.getElementById('register');
+  if (el) {
+    const y = el.getBoundingClientRect().top + window.scrollY - 72;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+}
+
+function handleSubmit(e) {
+  e.preventDefault();
+  const msg = lang === 'ja'
+    ? 'ご登録ありがとうございます！確認メールをお送りしました。'
+    : 'Thank you for registering! A confirmation email has been sent.';
+  alert(msg);
+  e.target.reset();
+}
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) {
+      const y = t.getBoundingClientRect().top + window.scrollY - 72;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  });
+});
+
+let mobileOpen = false;
+function toggleMobile() {
+  const el = document.getElementById('navLinks');
+  mobileOpen = !mobileOpen;
+  el.style.cssText = mobileOpen
+    ? 'display:flex;position:absolute;top:72px;left:0;right:0;background:rgba(15,15,26,0.98);flex-direction:column;padding:16px 24px;gap:4px;'
+    : '';
+}
+</script>
+</body>
+</html>
